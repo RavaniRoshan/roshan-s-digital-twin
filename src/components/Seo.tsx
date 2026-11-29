@@ -1,26 +1,26 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { site } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
 
 /**
- * Document head: title, description, canonical, Open Graph, and a JSON-LD
- * Person graph built from the same data the page renders.
+ * Client-side head updates.
  *
- * Every absolute URL derives from `site.url`, which is now a real production
- * alias rather than a placeholder. When it is empty the absolute tags are
- * omitted instead of asserting a canonical at a URL that does not serve the
- * page — the failure that makes most rich results untrustworthy.
- *
- * The JSON-LD reuses site.identity rather than restating it, so the structured
- * data cannot drift away from what a visitor actually sees.
+ * The same values are written into every route's HTML at build time by the
+ * `meta-pages` plugin, so this is a second writer, not the first: it keeps the
+ * head correct after an in-app navigation, and it repairs anything a crawler
+ * might have executed against. Both writers read `pageMeta`, which is why the
+ * canonical can no longer disagree with the URL it is served from.
  */
 export function Seo() {
-  useEffect(() => {
-    const head = document.head;
-    const origin = site.url;
-    const person = site.identity;
-    const title = `${person.name} — AI Systems Engineer`;
+  const { pathname } = useLocation();
 
-    document.title = title;
+  useEffect(() => {
+    if (!site.url) return;
+    const head = document.head;
+    const meta = pageMeta(pathname);
+
+    document.title = meta.title;
 
     const set = (attr: "name" | "property", key: string, content: string) => {
       let el = head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -32,83 +32,54 @@ export function Seo() {
       el.content = content;
     };
 
-    set("name", "description", person.summary);
-    set("property", "og:type", "profile");
-    set("property", "og:title", title);
-    set("property", "og:description", person.summary);
-    set("property", "og:site_name", person.name);
+    set("name", "description", meta.description);
+    set("property", "og:type", meta.ogType);
+    set("property", "og:title", meta.title);
+    set("property", "og:description", meta.description);
+    set("property", "og:site_name", site.identity.name);
+    set("property", "og:image", meta.image);
     set("name", "twitter:card", "summary_large_image");
-    set("name", "twitter:title", title);
-    set("name", "twitter:description", person.summary);
+    set("name", "twitter:title", meta.title);
+    set("name", "twitter:description", meta.description);
+    set("name", "twitter:image", meta.image);
 
-    const nodes: Element[] = [];
-
-    if (origin) {
-      set("property", "og:url", `${origin}/`);
-      set("property", "og:image", `${origin}/og.png`);
-      set("property", "og:image:width", "1200");
-      set("property", "og:image:height", "630");
-      set("name", "twitter:image", `${origin}/og.png`);
-
+    if (meta.canonical) {
+      set("property", "og:url", meta.canonical);
       let canonical = head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement("link");
         canonical.rel = "canonical";
         head.appendChild(canonical);
       }
-      canonical.href = `${origin}/`;
-
-      const ld = document.createElement("script");
-      ld.type = "application/ld+json";
-      ld.textContent = JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: person.name,
-        alternateName: person.handle,
-        description: person.summary,
-        jobTitle: "AI Systems Engineer",
-        url: origin,
-        image: `${origin}/og.png`,
-        address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
-        alumniOf: {
-          "@type": "CollegeOrUniversity",
-          name: "Silver Oak University",
-          address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
-        },
-        seeks: {
-          "@type": "Demand",
-          name: person.availability.seeking,
-          availableAtOrFrom: {
-            "@type": "Place",
-            name: person.availability.openTo,
-            address: { "@type": "PostalAddress", addressCountry: "IN" },
-          },
-        },
-        knowsAbout: [
-          "agent runtimes",
-          "multi-agent orchestration",
-          "model context protocol",
-          "sandboxed execution",
-          "token budgets",
-          "circuit breakers",
-          "agent observability",
-          "paged KV cache",
-          "continuous batching",
-          "rust",
-          "go",
-          "python",
-          "typescript",
-        ],
-        sameAs: person.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
-      });
-      head.appendChild(ld);
-      nodes.push(ld);
+      canonical.href = meta.canonical;
+    } else {
+      head.querySelector('link[rel="canonical"]')?.remove();
+      head.querySelector('meta[property="og:url"]')?.remove();
     }
+
+    if (meta.robots) {
+      set("name", "robots", meta.robots);
+    } else {
+      head.querySelector('meta[name="robots"]')?.remove();
+    }
+
+    // The build already stamped this route's graph into the HTML. Replace it
+    // rather than stacking a second copy on top; both copies are byte-equal
+    // only until the first navigation.
+    for (const stale of head.querySelectorAll("script[data-seo-jsonld]")) stale.remove();
+    const nodes = meta.jsonLd.map((graph) => {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.dataset.seoJsonld = "";
+      script.textContent = JSON.stringify(graph);
+      head.appendChild(script);
+      return script;
+    });
 
     return () => {
       for (const node of nodes) node.remove();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

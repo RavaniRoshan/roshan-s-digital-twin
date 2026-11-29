@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" class="dark" data-accent="sky">
   <head>
     <meta charset="UTF-8" />
@@ -52,10 +52,266 @@
         } catch (e) {}
       })();
     </script>
+    <!--
+      Boot screen. Inline because it has to exist before the bundle does: it is
+      the only thing on screen while React downloads. Tokens are duplicated here
+      rather than read from the app stylesheet, which is itself part of the
+      bundle — hence the small mirror of the palette below. Both copies resolve
+      the same stored theme and accent, so the hand-off is seamless.
+
+      Motion budget: two elements (an aperture and a breathing monogram) plus a
+      status line that cycles over 3.9s. Moderate speed, not decoration: the
+      line names what a runtime is actually doing. Fades in at 140ms, so a warm
+      cache never sees it at all.
+    -->
+    <style>
+      :root {
+        --boot-bg: hsl(40 30% 97%);
+        --boot-fg: hsl(40 9% 22%);
+        --boot-accent: hsl(205 78% 30%);
+      }
+      .dark {
+        --boot-bg: hsl(210 6% 7%);
+        --boot-fg: hsl(210 8% 70%);
+        --boot-accent: hsl(199 80% 64%);
+      }
+      [data-accent="oxblood"] {
+        --boot-accent: hsl(8 72% 38%);
+      }
+      [data-accent="ultramarine"] {
+        --boot-accent: hsl(232 72% 40%);
+      }
+      .dark[data-accent="oxblood"] {
+        --boot-accent: hsl(12 78% 66%);
+      }
+      .dark[data-accent="ultramarine"] {
+        --boot-accent: hsl(228 80% 72%);
+      }
+
+      html {
+        background: var(--boot-bg);
+      }
+      body {
+        margin: 0;
+      }
+
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: var(--boot-bg);
+        color: var(--boot-fg);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      #boot.is-visible {
+        opacity: 1;
+      }
+      #boot.is-done {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      .boot__mark {
+        position: relative;
+        width: 58px;
+        height: 58px;
+        display: grid;
+        place-items: center;
+      }
+      .boot__ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px dashed var(--boot-accent);
+        opacity: 0.32;
+        animation: boot-spin 7s linear infinite;
+      }
+      .boot__mono {
+        font-family: ui-monospace, "IBM Plex Mono", SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.1em;
+        color: var(--boot-accent);
+        animation: boot-breathe 2.6s ease-in-out infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .boot__line {
+        position: relative;
+        width: min(72vw, 280px);
+        height: 12px;
+        margin: 0;
+        font-family: ui-monospace, "IBM Plex Mono", SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        line-height: 12px;
+        letter-spacing: 0.14em;
+        text-align: center;
+        opacity: 0.72;
+      }
+      .boot__line span {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(-50%, 4px);
+        animation: boot-cycle 3.9s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+      }
+      .boot__line span:nth-child(2) {
+        animation-delay: 1.3s;
+      }
+      .boot__line span:nth-child(3) {
+        animation-delay: 2.6s;
+      }
+      @keyframes boot-cycle {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 4px);
+        }
+        7%,
+        27% {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+        34%,
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -4px);
+        }
+      }
+
+      .boot__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .boot__noscript {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: var(--boot-bg);
+        color: var(--boot-fg);
+        font-family: ui-monospace, "IBM Plex Mono", SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #boot {
+          transition: none;
+        }
+        .boot__ring {
+          animation: none;
+          opacity: 0.32;
+        }
+        .boot__mono {
+          animation: none;
+          opacity: 1;
+        }
+        .boot__line span {
+          animation: none;
+          opacity: 0;
+          transform: translate(-50%, 0);
+        }
+        .boot__line span:first-child {
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-live="polite">
+      <div class="boot__mark" aria-hidden="true">
+        <span class="boot__ring"></span>
+        <span class="boot__mono">RR</span>
+      </div>
+      <p class="boot__line" aria-hidden="true">
+        <span>allocating context</span><span>mounting tools</span><span>arming policy</span>
+      </p>
+      <span class="boot__sr">Loading</span>
+    </div>
+    <noscript>
+      <div class="boot__noscript">
+        This is a React application and needs JavaScript to render.<br />
+        The machine-readable version is available at
+        <a href="/llms-full.txt">/llms-full.txt</a>.
+      </div>
+    </noscript>
+    <script>
+      // Reveal only if the bundle is actually slow, and dismiss only once React
+      // has committed. Never depend on transitionend for correctness: the
+      // timers below are the source of truth, the transition is decoration.
+      (function () {
+        var boot = document.getElementById("boot");
+        if (!boot) return;
+        var start = performance.now();
+        var done = false;
+        var reveal = setTimeout(function () {
+          boot.classList.add("is-visible");
+        }, 140);
+
+        window.__bootDone = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(reveal);
+
+          if (!boot.classList.contains("is-visible")) {
+            boot.remove();
+            return;
+          }
+
+          var hold = Math.max(0, 380 - (performance.now() - start));
+          setTimeout(function () {
+            boot.classList.add("is-done");
+            setTimeout(function () {
+              boot.remove();
+            }, 300);
+          }, hold);
+        };
+
+        // If the bundle never arrives the screen would animate forever with no
+        // explanation. Name the problem instead, and keep the mark.
+        setTimeout(function () {
+          if (done) return;
+          var line = boot.querySelector(".boot__line");
+          if (line) line.textContent = "still loading — check your connection?";
+        }, 9000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

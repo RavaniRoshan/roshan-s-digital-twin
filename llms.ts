@@ -175,7 +175,9 @@ export function llmsPlugin() {
     name: "rr-llms-files",
     apply: "build" as const,
     generateBundle(this: { emitFile: (f: { type: "asset"; fileName: string; source: string }) => void }) {
-      const today = new Date().toISOString().slice(0, 10);
+      // No `lastmod`: it was stamped from the build clock, so it moved on every
+      // deploy whether or not a word changed, and Google discounts a lastmod
+      // that has no content behind it.
       const urls = [
         { loc: `${origin}/`, priority: "1.0" },
         ...site.systems.map((s) => ({ loc: `${origin}/s/${s.slug}`, priority: "0.8" })),
@@ -190,7 +192,7 @@ export function llmsPlugin() {
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
           ...urls.map(
             (u) =>
-              `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`,
+              `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`,
           ),
           "</urlset>",
         ].join("\n"),

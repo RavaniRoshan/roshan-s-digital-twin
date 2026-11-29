@@ -56,8 +56,17 @@ staying green or sky.
 | `/` | single column: position, rack, research, index, telemetry, capabilities, try it, notes, also shipping, credentials, rotation, contact, colophon |
 | `/s/:slug` | case file — problem, approach, capabilities, links |
 
-`vercel.json` rewrites `/s/:slug` to `index.html`; every other path is a real
-file, so assets are never shadowed by the SPA fallback.
+Each route is a real file. At the end of every build `meta-pages.ts` stamps
+`dist/s/<slug>.html` and `dist/404.html` from the built shell, so the bytes the
+server returns already carry that route's title, canonical, Open Graph and
+JSON-LD. `cleanUrls` serves `/s/<slug>` from the matching file; unknown slugs
+return a 404 instead of the app with a 200. `src/lib/meta.ts` is the one
+description of every head — the plugin and `Seo` both read it, so the served and
+hydrated heads cannot disagree.
+
+`index.html` also carries the boot screen: an inline aperture, monogram and
+cycling status line that paints before the bundle. It fades in at 140 ms, so a
+warm cache never sees it, and fades out when React commits.
 
 ## navigation
 
@@ -78,7 +87,9 @@ credentials, music, education.
 - `md/<slug>.md`, one per system
 
 The canonical origin lives in `site.url` and is imported by `llms.ts`, so the
-sitemap, Open Graph tags, JSON-LD and machine files cannot drift apart.
+sitemap, Open Graph tags, JSON-LD and machine files cannot drift apart. The
+sitemap carries no `lastmod` on purpose: a build-clock date moves on every
+deploy and is discounted by crawlers.
 
 `src/content/site.test.ts` pins the facts that must not rot: exactly six systems
 with those slugs, one research entry with a caveat, a stated internship target, a

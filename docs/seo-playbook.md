@@ -17,6 +17,10 @@ Status as of **29 November 2026**.
 | Reciprocal profile links | **yours** |
 | Custom domain | **yours** |
 
+**Ownership:** rows marked *done (code)* are the repository's and stay true only while
+`node scripts/audit.mjs` exits 0. Every row marked **yours** is owned by Roshan and cannot be
+done from the codebase; the sections below say exactly what to click and what to paste.
+
 ---
 
 ## 1. This week — 30 minutes, highest leverage

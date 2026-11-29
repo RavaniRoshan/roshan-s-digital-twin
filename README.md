@@ -1,41 +1,102 @@
 # roshan-s-digital-twin v3
 
-Personal site for Ravani Roshan — AI systems builder. Instrument-cluster HUD on the
-SpaceUI stack (React 19 + Base UI + Tailwind v4 + Motion).
+Personal site for Ravani Roshan — AI systems engineer. Instrument-cluster HUD on
+the SpaceUI stack (React 19 + Base UI + Tailwind v4 + Motion).
+
+Live: <https://roshan-s-digital-twin.vercel.app>
+
+## positioning
+
+Agent infrastructure and LLM systems: the runtime an agent executes in, the
+capability that bounds it, the budget that stops it, the trace that explains it,
+and the serving stack underneath. The page argues that with six systems and one
+manuscript, then lists the rest of the public repositories.
+
+The masthead states the four facts a recruiter scans for — open to internships,
+AI systems / agent infrastructure, Ahmedabad → Bengaluru, graduating August
+2027 — from `site.identity.availability`, so the page, the JSON-LD and
+`llms.txt` cannot disagree.
 
 ## design system — "Instrument Cluster"
 
-Cold blue-grey near-black with a single acid cyan accent. One saturated accent on a
-3-step achromatic ladder, per current high-end dark-site doctrine.
+One achromatic ladder, three accents. Light is warm paper, dark is cool graphite;
+only the chromatic accent changes between families. Colour is carried by state —
+active, focus, live — and never decorates.
 
-| token | value | contrast on bg |
+| token | light | dark |
 |---|---|---|
-| `--background` | `hsl(212 32% 8%)` | — |
-| `--card` | `hsl(210 31% 15%)` | — |
-| `--foreground` | `hsl(210 33% 93%)` | 15.7:1 AAA |
-| `--muted-foreground` | `hsl(208 24% 70%)` | 8.7:1 AAA |
-| `--primary` (cyan) | `hsl(186 67% 51%)` | 8.8:1 AAA |
+| `--background` | `hsl(40 30% 97%)` paper | `hsl(210 6% 7%)` graphite |
+| `--foreground` | `hsl(40 12% 12%)` | `hsl(210 8% 93%)` |
+| `--muted-foreground` | `hsl(40 9% 22%)` | `hsl(210 8% 70%)` |
+| `--card` | `#fff` | `hsl(210 6% 11%)` |
 
-No green anywhere. Tailwind's whole `green-*` ramp is remapped to cyan in
-`@theme inline` so the GitHub contribution heatmap inherits the palette instead of
-rendering GitHub green.
+Three accent families, switchable from the control panel: **sky** (azure,
+default), **oxblood** (burnt vermilion), **ultramarine** (deep blue).
+
+Contrast is measured, not guessed. The muted tier is tuned so the `.o-3` step —
+opacity `.72`, the lightest of the three hierarchy steps — clears 4.5:1 against
+both the page and the card in both modes. Measured with a headless sweep over 419
+text nodes per combination:
+
+```
+sky/dark 0 fail   sky/light 0 fail
+oxblood/dark 0 fail   oxblood/light 0 fail
+ultramarine/dark 0 fail   ultramarine/light 0 fail
+```
+
+The previous palette used `.o-3 { opacity: .5 }`, which measured 3.2:1 and failed
+130 nodes in light mode. The GitHub contribution heatmap derives its ramp from
+the live accent with `color-mix`, so it follows all three families instead of
+staying green or sky.
 
 ## routes
 
 | route | purpose |
 |---|---|
-| `/` | status dashboard — session clock, KPI row, live commit heatmap, flagship, rack |
-| `/systems` | all systems, filterable by language |
-| `/systems/:slug` | case file — problem, approach, capabilities, signal |
-| `/timeline` | ship log on SpaceUI `Timeline` |
-| `/resume` | capability matrix, education, credentials |
+| `/` | single column: position, rack, research, index, telemetry, capabilities, try it, notes, also shipping, credentials, rotation, contact, colophon |
+| `/s/:slug` | case file — problem, approach, capabilities, links |
+
+`vercel.json` rewrites `/s/:slug` to `index.html`; every other path is a real
+file, so assets are never shadowed by the SPA fallback.
 
 ## navigation
 
-Fixed left rail (identity → indexed links → live IST clock → ⌘K hint) on desktop;
-top bar + `Sheet` under `lg`. Plus a ⌘K command palette (SpaceUI `Command` /
-Base UI `Autocomplete`) that searches routes, systems, and contact channels. The
-palette is real `<button>`s over router navigation and is lazy-loaded on idle.
+Sticky section strip under the masthead: six anchors plus a resume link.
+Horizontal scroll under `sm`, no scrollbar, real `<nav>` landmark. Case pages
+suppress it — their anchors do not exist there.
+
+## content model
+
+`src/content/site.ts` is the single source: identity, availability, six systems,
+one research entry, nine further repositories, notes, timeline, skills,
+credentials, music, education.
+
+`llms.ts` reads the same module and emits, at build time:
+
+- `llms.txt`, `llms-full.txt`
+- `sitemap.xml`
+- `md/<slug>.md`, one per system
+
+The canonical origin lives in `site.url` and is imported by `llms.ts`, so the
+sitemap, Open Graph tags, JSON-LD and machine files cannot drift apart.
+
+`src/content/site.test.ts` pins the facts that must not rot: exactly six systems
+with those slugs, one research entry with a caveat, a stated internship target, a
+newest-first timeline, and no `experience` claim.
+
+## resume
+
+`public/resume.pdf` is generated, not hand-edited:
+
+```sh
+python3 resume/build_resume.py    # writes public/resume.pdf
+python3 resume/verify.py          # fails if the layout drifted
+```
+
+The geometry is recovered from the two original PDFs by measurement — A4, 45.6pt
+margins, Helvetica base-14, 0.8pt rules, 9/11 body — and frozen. `verify.py`
+asserts one page, margins, fonts, six rules, and no overlapping spans. See
+`resume/README.md` for the full table and the list of content corrections.
 
 ## stack
 
@@ -44,30 +105,13 @@ palette is real `<button>`s over router navigation and is lazy-loaded on idle.
 - SpaceUI registry via shadcn CLI (`@spaceui` namespace in `components.json`)
 - React Router v7 · Motion
 
-## SpaceUI components in use
+## motion
 
-`github-activity` (live 52-week heatmap, no API key) · `timeline` · `command` +
-`autocomplete` + `kbd` · `card` · `button` · `badge` · `tabs` · `sheet` · `dialog` ·
-`tooltip` · `scroll-area` · `avatar` · `empty` · `frame` · `spinner` · `orb/loading`
-
-Install more with:
-
-```sh
-npx shadcn@latest add @spaceui/<handle>
-```
-
-Handles are the exact `name` values from `https://www.spaceui.one/r/registry.json`
-(1100 items, 251 installable). Note the docs site shows some example handles that do
-not exist — always check the registry index. **Marquee does not exist** in SpaceUI.
-
-Items marked `isPro` in the registry require a paid licence; the PRO stats blocks and
-the Agent/Deploy/Voice interactions are all gated.
-
-## perf
-
-Routes are `React.lazy` code-split. Command palette loads on `requestIdleCallback`;
-the heatmap loads on mount since it makes a live network call anyway. Main bundle
-~552 kB (~182 kB gzip), heatmap 72 kB, palette 63 kB — all lazy.
+Purposeful only: the proxied gutter field (desktop, deferred to idle), one blur
+reveal per block, hover/focus transitions, and a pulsing live dot. The decorative
+marquee and the per-cell heatmap transitions are gone — they were the largest
+source of animated elements and carried no state. Everything is
+`transform`/`opacity`, and `prefers-reduced-motion: reduce` disables it all.
 
 ## local development
 
@@ -80,12 +124,13 @@ npm run dev
 
 ```sh
 npm run build   # tsc -b && vite build
-npm test        # vitest
-npm run lint
+npm test        # vitest — content invariants
+npm run lint    # eslint, 0 errors
 ```
 
-Vendor code under `src/components/{ui,spaceui,orb}`, `src/lib`, and `src/utils` is
-registry-generated; `no-explicit-any` is relaxed there in `eslint.config.js` because
-re-running the CLI would revert local patches.
+Deployment is Vercel's Git integration; `.github/workflows/ci.yml` runs the same
+three commands on every push and pull request to `main`.
 
-No env vars. No secrets in the frontend.
+No env vars. No secrets in the frontend. No analytics, cookies, or third-party
+scripts — one Google Fonts stylesheet, one live GitHub calendar fetch, nothing
+else leaves the page.

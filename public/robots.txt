@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roshan-s-digital-twin.vercel.app/sitemap.xml

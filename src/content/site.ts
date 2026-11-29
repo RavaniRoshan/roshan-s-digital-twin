@@ -4,6 +4,14 @@ export interface SocialLink {
   href: string;
 }
 
+/** What a number was measured under. Every claim on a case page carries one. */
+export interface Proof {
+  claim: string;
+  measured: string;
+  reproduce: string;
+  limit?: string;
+}
+
 export interface SystemNode {
   slug: string;
   codename: string;
@@ -20,6 +28,7 @@ export interface SystemNode {
   capabilities: string[];
   problem: string;
   approach: string[];
+  proof?: Proof;
 }
 
 export interface ResearchEntry {
@@ -393,6 +402,13 @@ export const site = {
         "Confine every agent ref to a namespace the lease cannot leave.",
         "Ship the forge as one static binary so self-hosting is a file, not a stack.",
       ],
+      proof: {
+        claim: "Agent authority expires on its own and cannot leave an agent namespace.",
+        measured:
+          "HMAC-SHA256 leases with a one-hour expiry, confined to refs/heads/agent/*; smart-HTTP on :8080 and a pure-Go SSH server on :2222 in the same binary.",
+        reproduce: "README → transports and capability leases.",
+        limit: "No load or throughput benchmark is published — the claim is structural, not a performance number.",
+      },
     },
     {
       slug: "niki-agent",
@@ -420,6 +436,13 @@ export const site = {
         "Compile the turn loop, providers, tools, policy, sessions, MCP and UI into one executable.",
         "Keep state on disk so the session belongs to you and works offline.",
       ],
+      proof: {
+        claim: "The agent starts in milliseconds, not seconds.",
+        measured:
+          "`niki --version` returns in 1.8 ms on a Ryzen 7 4800H — mean of 20 runs after 5 warm-ups.",
+        reproduce: "Run `niki --version` on your own machine.",
+        limit: "Startup time is not agent-turn latency; it measures process cold start only.",
+      },
     },
     {
       slug: "openjck",
@@ -447,11 +470,18 @@ export const site = {
         "Account for tokens and cost per step, not per session, because the loop is the expensive unit.",
         "Publish the trace format instead of keeping it an internal schema.",
       ],
+      proof: {
+        claim: "One trace format, installable by anyone, readable by any dashboard.",
+        measured:
+          "Shipped as one package on both PyPI and npm; traces record every model call, tool call and decision, with cost per step and replay.",
+        reproduce: "`pip install openjck` or `npx openjck --version`.",
+        limit: "No runtime-overhead benchmark is published — the claim is capability, not speed.",
+      },
     },
     {
       slug: "backstop",
       codename: "backstop",
-      tagline: "ai sdk reliability layer",
+      tagline: "AI SDK reliability layer",
       summary:
         "In-process token budgets, backpressure, retries and circuit breakers that brake agent loops before cost, rate limits, or chaos take the wheel.",
       role: "reliability",
@@ -474,6 +504,13 @@ export const site = {
         "Trip on repeated failure instead of hammering a provider that is already down.",
         "Keep the policy provider-agnostic so one layer covers OpenAI and Anthropic.",
       ],
+      proof: {
+        claim: "The control path costs less than a millisecond.",
+        measured:
+          "p50 0.07 ms and p99 0.080 ms for the control path, against a direct-call p99 of 0.261 ms, on an offline mock transport.",
+        reproduce: "README → Mechanism Checks; the live probe is opt-in.",
+        limit: "The overhead figures come from the mock transport, not a live provider call.",
+      },
     },
     {
       slug: "mini-llm-engine",
@@ -500,13 +537,20 @@ export const site = {
         "Gate each phase against a known-good output rather than against intuition.",
         "Publish the benchmark harness so the vLLM and llama.cpp comparison can be repeated.",
       ],
+      proof: {
+        claim: "The paged KV cache reaches vLLM-class utilisation.",
+        measured:
+          "86.9% effective KV utilisation on a synthetic fragmentation workload; 3.7 tok/s, TTFT p50 1613 ms and TPOT p50 1006 ms on an RTX 3050 Laptop with 4 GB.",
+        reproduce: "`tests/test_phase2_paged.py` and `docs/benchmark.md`; the benchmark target is a Kaggle T4 15 GB.",
+        limit: "The throughput figure is a laptop baseline on 4 GB, not a data-centre number.",
+      },
     },
     {
       slug: "divya",
       codename: "divya",
       tagline: "typed-decision market intelligence",
       summary:
-        "An India-first market-intelligence system: a typed decision engine over a versioned protocol, with evidence provenance and an evaluated reasoning loop.",
+        "An India-first market-intelligence system: a typed decision engine over a versioned protocol, with evidence provenance and an evaluated reasoning loop. It exists to test the infrastructure thesis on a real decision problem — typed outputs, provenance, evaluation, red team — rather than in a benchmark notebook.",
       role: "applied",
       language: "Python",
       runtime: "fastapi · sqlite",
@@ -526,6 +570,14 @@ export const site = {
         "Keep the fast path simple, then measure whether the complex one earns its cost.",
         "Red-team the input surface before trusting the output.",
       ],
+      proof: {
+        claim: "The simpler engine won on accuracy per rupee.",
+        measured:
+          "System-1 scored 0.558 accuracy against the recurrent reasoning loop's 0.508 at 8.5× the cost, so the loop stays opt-in; 378 tests and 43 of 43 red-team cases across 7 classes, with 15 defects found and fixed.",
+        reproduce: "`make test`, then the evaluation and red-team targets in the README.",
+        limit:
+          "The negative result is reported as found; fine-tuning was measured on a Kaggle T4 ×2, so model sizes are bounded.",
+      },
     },
   ] satisfies SystemNode[],
 

@@ -37,6 +37,17 @@ function systemDoc(slug: string): string {
     "",
     ...s.capabilities.map((c) => `- ${c}`),
     "",
+    ...(s.proof
+      ? [
+          "## what is measured",
+          "",
+          `- claim: ${s.proof.claim}`,
+          `- measured: ${s.proof.measured}`,
+          `- reproduce: ${s.proof.reproduce}`,
+          ...(s.proof.limit ? [`- limit: ${s.proof.limit}`] : []),
+          "",
+        ]
+      : []),
   ].join("\n");
 }
 

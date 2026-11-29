@@ -120,6 +120,28 @@ export function SystemPage() {
         </ul>
       </Block>
 
+      {system.proof && (
+        <Block id="proof">
+          <SectionLabel>what is measured</SectionLabel>
+          <dl className="border-t pt-4">
+            {[
+              ["claim", system.proof.claim],
+              ["measured", system.proof.measured],
+              ["reproduce", system.proof.reproduce],
+              ...(system.proof.limit ? [["limit", system.proof.limit]] : []),
+            ].map(([label, body]) => (
+              <div
+                key={label}
+                className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 sm:grid-cols-[8rem_1fr]"
+              >
+                <dt className="mono text-[0.625rem] tracking-[0.1em] uppercase o-3">{label}</dt>
+                <dd className="text-sm leading-relaxed o-2">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </Block>
+      )}
+
       <Block id="rack">
         <SectionLabel>rest of the rack</SectionLabel>
         <div className="border-t">
@@ -129,7 +151,7 @@ export function SystemPage() {
               label={s.codename}
               badge={s.status}
               value={s.language}
-              href={`/s/${s.slug}`}
+              to={`/s/${s.slug}`}
             />
           ))}
         </div>

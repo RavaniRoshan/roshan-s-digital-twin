@@ -23,6 +23,17 @@ describe("site content", () => {
     }
   });
 
+  it("frames every number with how it was measured", () => {
+    for (const s of site.systems) {
+      expect(s.proof, `${s.slug} has no proof block`).toBeDefined();
+      expect(s.proof!.claim.length).toBeGreaterThan(20);
+      expect(s.proof!.measured.length).toBeGreaterThan(20);
+      expect(s.proof!.reproduce.length).toBeGreaterThan(5);
+    }
+    const divya = site.systems.find((s) => s.slug === "divya");
+    expect(divya?.proof?.limit).toMatch(/negative|reported|bounded/i);
+  });
+
   it("carries exactly one research entry with measured results", () => {
     expect(site.research).toHaveLength(1);
     const [entry] = site.research;

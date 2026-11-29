@@ -109,8 +109,9 @@ Expect: `id="boot"` absent after load, six `href="/s/…"` anchors present, one 
 ## Adding content
 
 - New system: add to `site.systems` with `slug`, `codename`, `tagline`, `summary`, `problem`,
-  `approach[]`, `capabilities[]`. The sitemap, case page, JSON-LD, and `md/` twin follow
-  automatically. Update `src/content/site.test.ts` if the count assertion changes.
+  `approach[]`, `capabilities[]`, `proof` (claim / measured / reproduce / limit). The sitemap,
+  case page, JSON-LD, and `md/` twin follow automatically. Update `src/content/site.test.ts` if
+  the count assertion changes.
 - New section: see `design.md` §9. Keep the `SectionLabel n` sequence in page order.
 - New route: add it to `pageMeta()` **and** to the sitemap emitter, or it will not be indexed
   and will inherit the wrong canonical.

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileDown, Mail } from "lucide-react";
 import { LoadingOrb } from "@/components/orb/loading";
 import { Block, Row, SectionLabel, SquareControl } from "@/components/Rows";
 import { Shell } from "@/components/Shell";
@@ -9,11 +9,11 @@ import { RackTable } from "@/components/RackTable";
 import { BlurRevealText } from "@/components/spaceui/blur-reveal-text";
 import { CopyButton } from "@/components/spaceui/copy";
 import { SignalRow } from "@/components/Glyph";
+import { Logo } from "@/components/Logo";
 import { Animoji } from "@/components/Animoji";
 import { BudgetDemo } from "@/components/BudgetDemo";
-import { Logo } from "@/components/Logo";
+import { ResearchCard } from "@/components/Research";
 import { SpotifyDock } from "@/components/SpotifyDock";
-import type { TickerItem } from "@/components/Ticker";
 import { site, stats, type Track } from "@/content/site";
 
 const GitHubActivity = lazy(() =>
@@ -21,14 +21,6 @@ const GitHubActivity = lazy(() =>
 );
 
 const email = "ravaniroshansingh@gmail.com";
-
-const TICKER: TickerItem[] = [
-  { id: "about", label: "about", meta: "position", href: "#about" },
-  { id: "systems", label: "rack", meta: `${site.systems.length} builds`, href: "#systems" },
-  { id: "index", label: "index", meta: "sortable", href: "#index" },
-  { id: "telemetry", label: "telemetry", meta: "live", href: "#telemetry" },
-  { id: "credentials", label: "credentials", meta: `${site.credentials.length}`, href: "#credentials" },
-];
 
 /* Telemetry deck — horizontal snap carousel reusing the reference's card
    mechanics: fixed-width slides, border-right dividers, edge fade, square
@@ -73,7 +65,7 @@ function Deck() {
             style={{ minHeight: 260 }}
           >
             <div>
-              <p className="mono mb-3 text-xs tracking-[0.14em] o-3 uppercase">commit activity</p>
+              <p className="label mb-3">commit activity</p>
               <Suspense
                 fallback={
                   <div className="flex h-20 items-center justify-center">
@@ -97,12 +89,12 @@ function Deck() {
 
           <div className={slide} style={{ minHeight: 220 }}>
             <div>
-              <p className="mono mb-3 text-xs tracking-[0.14em] o-3 uppercase">rack readout</p>
+              <p className="label mb-3">rack readout</p>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                 {[
                   ["systems", String(site.systems.length).padStart(2, "0")],
                   ["active", String(stats.active).padStart(2, "0")],
-                  ["languages", String(stats.languages.length).padStart(2, "0")],
+                  ["manuscripts", String(site.research.length).padStart(2, "0")],
                   ["topics", String(stats.topics)],
                   ["capabilities", String(stats.capabilities)],
                   ["repos listed", String(site.activeRepos.length)],
@@ -121,7 +113,7 @@ function Deck() {
 
           <div className={slide} style={{ minHeight: 220 }}>
             <div>
-              <p className="mono mb-3 text-xs tracking-[0.14em] o-3 uppercase">by language</p>
+              <p className="label mb-3">by language</p>
               <ul className="space-y-1.5">
                 {site.systems.map((s) => (
                   <li key={s.slug} className="flex items-baseline justify-between gap-3 text-sm">
@@ -141,7 +133,7 @@ function Deck() {
             style={{ minHeight: 220 }}
           >
             <div>
-              <p className="mono mb-3 text-xs tracking-[0.14em] o-3 uppercase">recent signals</p>
+              <p className="label mb-3">recent signals</p>
               <ul className="space-y-2.5">
                 {site.timeline.slice(0, 3).map((e) => (
                   <li key={e.id} className="text-sm leading-snug">
@@ -178,11 +170,11 @@ export function Home() {
   const [playing, setPlaying] = useState<Track | null>(null);
 
   return (
-    <Shell ticker={TICKER}>
-      <Block id="about">
+    <Shell>
+      <Block id="position">
         <SectionLabel n={1}>position</SectionLabel>
         <p className="mono mb-3 text-sm o-2">
-          <Animoji>hey 👋 — i build the unglamorous half of agent infrastructure</Animoji>
+          <Animoji>hey 👋 — i build the unglamorous half of agent systems</Animoji>
         </p>
         <div className="space-y-4 text-sm leading-relaxed">
           <BlurRevealText
@@ -194,14 +186,31 @@ export function Home() {
             yOffset={5}
           />
           {site.identity.bio.map((p) => (
-            <p key={p.slice(0, 24)} className="o-2">
+            <p key={p.slice(0, 24)} className="o-2 prose-measure">
               {p}
             </p>
           ))}
-          <p className="border-l pl-4 italic o-2">{site.identity.statement}</p>
+          <p className="prose-measure border-l pl-4 italic o-2">{site.identity.statement}</p>
         </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <a
+            href={site.identity.resume}
+            download
+            className="flat flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+          >
+            <FileDown className="size-3.5" /> resume.pdf
+          </a>
+          <a
+            href={`mailto:${email}`}
+            className="flex items-center gap-2 px-3 py-2 text-sm o-2 transition-colors hover:o-1"
+          >
+            <Mail className="size-3.5" /> email
+          </a>
+        </div>
+
         <SignalRow
-          className="pt-1"
+          className="pt-5"
           items={[
             { glyph: "build", label: "hermetic" },
             { glyph: "receipt", label: "auditable" },
@@ -211,7 +220,7 @@ export function Home() {
         />
       </Block>
 
-      <Block id="systems">
+      <Block id="rack">
         <SectionLabel n={2}>rack</SectionLabel>
         <IconGrid onOpen={open} />
         <div className="mt-6 border-t">
@@ -228,23 +237,30 @@ export function Home() {
         <p className="mt-3 text-xs o-3">tap an icon or a row to open its case file</p>
       </Block>
 
+      <Block id="research">
+        <SectionLabel n={3}>research</SectionLabel>
+        {site.research.map((entry) => (
+          <ResearchCard key={entry.id} entry={entry} />
+        ))}
+      </Block>
+
       <Block id="index">
-        <SectionLabel n={3}>rack index</SectionLabel>
+        <SectionLabel n={4}>rack index</SectionLabel>
         <RackTable onOpen={open} />
         <p className="mt-3 text-xs o-3">sortable · click any row for the case file</p>
       </Block>
 
       <Block id="telemetry">
-        <SectionLabel n={4}>telemetry</SectionLabel>
+        <SectionLabel n={5}>telemetry</SectionLabel>
         <Deck />
       </Block>
 
       <Block id="capabilities">
-        <SectionLabel n={5}>capabilities</SectionLabel>
+        <SectionLabel n={6}>capabilities</SectionLabel>
         <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
           {site.skills.map((track) => (
             <div key={track.track}>
-              <p className="mono mb-2.5 o-3">{track.track}</p>
+              <p className="label mb-2.5">{track.track}</p>
               <ul>
                 {track.items.map((item) => (
                   <li
@@ -252,7 +268,7 @@ export function Home() {
                     className="flex items-center gap-2.5 border-b py-1.5"
                     style={{
                       opacity:
-                        item.level === "core" ? 1 : item.level === "proficient" ? 0.72 : 0.5,
+                        item.level === "core" ? 1 : item.level === "proficient" ? 0.82 : 0.66,
                     }}
                   >
                     {item.logo ? (
@@ -268,34 +284,14 @@ export function Home() {
             </div>
           ))}
         </div>
-      </Block>
-
-      <Block id="signals">
-        <SectionLabel n={6}>signals</SectionLabel>
-        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {site.signals.map((a) => (
-            <div key={a.id} className="flex items-start gap-3 border-b pb-2">
-              <span className="mono w-6 shrink-0 pt-px text-xs text-chroma tabular-nums">
-                {a.count}&times;
-              </span>
-              {/* Detail sits under the label rather than beside it: a two-column
-                  grid does not have room for both, and "Pair Extraordina…"
-                  truncated is worse than one more line of height. */}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{a.label}</span>
-                <span className="mono block truncate text-[0.625rem] o-3">{a.detail}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="mono mt-3 text-xs o-3">
-          public GitHub achievements &middot; github.com/RavaniRoshan
+        <p className="mt-4 text-xs o-3">
+          opacities mark depth of use, not a ranking: core means shipped in a system above
         </p>
       </Block>
 
       <Block id="lab">
         <SectionLabel n={7}>try it</SectionLabel>
-        <p className="mb-3 text-sm leading-relaxed o-2">
+        <p className="prose-measure mb-3 text-sm leading-relaxed o-2">
           This is <code className="mono">backstop</code>&rsquo;s decision logic, running in your browser
           rather than described in a screenshot. Raise the failure rate and the breaker trips on four
           consecutive failures; drop the budget and it trips on spend instead. Nothing here is a
@@ -324,7 +320,7 @@ export function Home() {
                   <h3 className="flex-1 text-sm font-semibold">{n.title}</h3>
                 )}
               </div>
-              <p className="text-sm leading-relaxed o-2">{n.body}</p>
+              <p className="prose-measure text-sm leading-relaxed o-2">{n.body}</p>
             </article>
           ))}
         </div>
@@ -348,9 +344,40 @@ export function Home() {
         </p>
       </Block>
 
+      <Block id="credentials">
+        <SectionLabel n={10}>credentials</SectionLabel>
+        <div className="border-t">
+          {site.credentials.map((c) => (
+            <Row
+              key={c.title}
+              label={c.title}
+              badge={c.issuer}
+              value={c.href ? "verify ↗" : c.issued}
+              href={c.href}
+              muted={!c.href}
+            />
+          ))}
+        </div>
+
+        <p className="label mt-6 mb-2">github signals</p>
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          {site.signals.map((a) => (
+            <div key={a.id} className="flex items-start gap-3 border-b pb-2">
+              <span className="mono w-6 shrink-0 pt-px text-xs text-chroma tabular-nums">
+                {a.count}&times;
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm">{a.label}</span>
+                <span className="mono block truncate text-[0.625rem] o-3">{a.detail}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </Block>
+
       {site.music.length > 0 && (
-        <Block id="music">
-          <SectionLabel n={10}>rotation</SectionLabel>
+        <Block id="rotation">
+          <SectionLabel n={11}>rotation</SectionLabel>
           <div className="border-t">
             {site.music.map((t) => (
               <Row
@@ -377,21 +404,6 @@ export function Home() {
           <p className="mono mt-3 text-xs o-3">five that got me through the build</p>
         </Block>
       )}
-      <Block id="credentials">
-        <SectionLabel n={11}>credentials</SectionLabel>
-        <div className="border-t">
-          {site.credentials.map((c) => (
-            <Row
-              key={c.title}
-              label={c.title}
-              badge={c.issuer}
-              value={c.href ? "verify ↗" : c.issued}
-              href={c.href}
-              muted={!c.href}
-            />
-          ))}
-        </div>
-      </Block>
 
       <Block id="contact">
         <SectionLabel n={12}>contact</SectionLabel>
@@ -423,10 +435,17 @@ export function Home() {
               </a>
             ))}
         </div>
-        <p className="mt-4 text-sm leading-relaxed o-2">
-          Sandboxing, budgets, policy enforcement, or local inference — I am interested in the hard
-          versions.
+        <p className="prose-measure mt-4 text-sm leading-relaxed o-2">
+          Agent runtimes, capability leases, budgets, tracing, or local inference — I am interested in
+          the hard versions, and I am looking for a team to learn them on.
         </p>
+        <a
+          href={site.identity.resume}
+          download
+          className="mono mt-4 inline-flex items-center gap-1.5 text-xs text-chroma transition-opacity hover:opacity-70"
+        >
+          <FileDown className="size-3.5" /> one-page resume.pdf
+        </a>
       </Block>
 
       <Block id="colophon">
@@ -435,9 +454,11 @@ export function Home() {
           {[
             ["built with", "react 19 · vite · tailwind v4 · spaceui · motion"],
             ["type", "instrument sans · instrument serif · ibm plex mono"],
+            ["palette", "one graphite/paper ladder, three accents, contrast measured not guessed"],
             ["gutters", "spaceui proximity grid, cursor-reactive, deferred to idle"],
             ["tracking", "none. no analytics, no cookies, no third-party scripts"],
             ["source", "public — github.com/RavaniRoshan/roshan-s-digital-twin"],
+            ["resume", "generated by resume/build_resume.py, geometry verified on every build"],
             ["machine", "llms.txt and llms-full.txt generated at build time"],
           ].map(([k, v]) => (
             <div key={k} className="flex gap-4 border-b pb-2">
@@ -446,6 +467,14 @@ export function Home() {
             </div>
           ))}
         </dl>
+        <p className="mono mt-4 text-xs o-3">
+          the resume is the same document in both places —{" "}
+          <a href={site.identity.resume} download className="text-chroma hover:opacity-70">
+            here
+          </a>{" "}
+          and in every application.
+          <ArrowUpRight className="ml-1 inline size-3" />
+        </p>
       </Block>
       <SpotifyDock track={playing} onClose={() => setPlaying(null)} />
     </Shell>

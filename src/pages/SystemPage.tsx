@@ -4,15 +4,8 @@ import { Block, Row, SectionLabel, StatusDot } from "@/components/Rows";
 import { AppIcon } from "@/components/ProjectIcon";
 import { WORDMARK } from "@/components/ProjectIcon";
 import { Shell } from "@/components/Shell";
-import type { TickerItem } from "@/components/Ticker";
 import { site } from "@/content/site";
 import { NotFound } from "./NotFound";
-
-const TICKER: TickerItem[] = [
-  { id: "case", label: "case file", meta: "detail", href: "#case" },
-  { id: "approach", label: "approach", meta: "how", href: "#approach" },
-  { id: "rack", label: "rack", meta: "all systems", href: "/#systems" },
-];
 
 export function SystemPage() {
   const { slug } = useParams();
@@ -26,7 +19,7 @@ export function SystemPage() {
   const wordmark = WORDMARK[system.slug];
 
   return (
-    <Shell ticker={TICKER} brandAsH1={false}>
+    <Shell brandAsH1={false} nav={false}>
       <Block id="case">
         <Link
           to="/"

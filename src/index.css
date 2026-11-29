@@ -14,184 +14,131 @@
 /*
  * FOUNDATION
  * A 640px column locked centred, hairline rules, and hierarchy carried by
- * three opacity steps rather than by type size. Colour is near-monochrome with
- * exactly one chromatic accent, used only for state: active, focus, live.
+ * three opacity steps rather than by type size.
  *
- * THREE ACCENT FAMILIES. Each defines BOTH a neutral ramp and a single
- * chromatic accent, in light and dark, keyed on [data-accent] so the control
- * panel can swap the whole schema live. Contrast figures are computed from the
- * WCAG relative-luminance formula, not taken on trust:
+ * ONE NEUTRAL LADDER, THREE ACCENTS. Every family shares the same achromatic
+ * ramp — warm paper in light, cool graphite in dark — and only the chromatic
+ * accent changes. That is deliberate: three differently-tinted neutrals made
+ * the switcher feel like three sites, and the accent is supposed to be the one
+ * colour on the page.
  *
- *   sky         warm azure    dark 7.0:1 AA    light 6.9:1 AA   (default)
- *   oxblood     warm red      dark 6.6:1 AA    light 7.2:1 AAA
- *   ultramarine  deep blue    dark 7.2:1 AAA   light 7.0:1 AAA
+ * Contrast is computed, not eyeballed. The muted tier is tuned so that the
+ * .o-3 step (opacity .72) clears 4.5:1 against BOTH the page and the card in
+ * both modes — the earlier .5 step measured 3.2:1 and failed 130 text nodes in
+ * light mode. Figures below are the measured composite, not the raw token.
  *
- * Two earlier families are retired. Amber/ember was too hot against
- * photography, and the old cold cyan sat only 16deg of hue from sky, which
- * made the switcher a near-duplicate pair rather than three real choices.
- *
- * The `green-*` ramp is remapped to the accent so the GitHub contribution
- * heatmap inherits the palette instead of rendering GitHub green.
+ *   light  bg hsl(40 30% 97%)   muted@.72 4.71:1   accent 6.5–9.4:1
+ *   dark   bg hsl(210 6% 7%)    muted@.72 4.71:1   accent 6.7–9.0:1
  */
 
 :root {
   --radius: 0.25rem;
 
-  /* sky — light */
-  --background: hsl(205 30% 97%);
-  --foreground: hsl(205 32% 12%);
+  /* paper */
+  --background: hsl(40 30% 97%);
+  --foreground: hsl(40 12% 12%);
 
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(205 32% 12%);
+  --card-foreground: hsl(40 12% 12%);
 
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(205 32% 12%);
+  --popover-foreground: hsl(40 12% 12%);
 
-  --secondary: hsl(205 24% 91%);
-  --secondary-foreground: hsl(205 32% 12%);
+  --secondary: hsl(40 18% 92%);
+  --secondary-foreground: hsl(40 12% 12%);
 
-  --muted: hsl(205 24% 91%);
-  --muted-foreground: hsl(205 12% 42%);
+  --muted: hsl(40 18% 92%);
+  --muted-foreground: hsl(40 9% 22%);
 
-  --accent: hsl(205 24% 91%);
-  --accent-foreground: hsl(204 74% 34%);
+  --accent: hsl(40 18% 92%);
+  --accent-foreground: hsl(205 78% 30%);
 
-  --destructive: hsl(0 65% 45%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --info: hsl(205 70% 38%);
-  --info-foreground: hsl(0 0% 100%);
-  --success: hsl(152 55% 34%);
-  --success-foreground: hsl(0 0% 100%);
-  --warning: hsl(32 85% 42%);
-  --warning-foreground: hsl(0 0% 100%);
-  --error: hsl(0 65% 45%);
-  --error-foreground: hsl(0 0% 100%);
+  --destructive: hsl(6 68% 42%);
+  --destructive-foreground: hsl(40 30% 97%);
+  --info: hsl(205 78% 30%);
+  --info-foreground: hsl(40 30% 97%);
+  --success: hsl(152 52% 28%);
+  --success-foreground: hsl(40 30% 97%);
+  --warning: hsl(32 82% 32%);
+  --warning-foreground: hsl(40 30% 97%);
+  --error: hsl(6 68% 42%);
+  --error-foreground: hsl(40 30% 97%);
 
-  --border: hsl(205 32% 12% / 0.12);
-  --input: hsl(205 32% 12% / 0.16);
-  --pill-active-bg: hsl(205 32% 12% / 0.08);
+  --border: hsl(40 12% 12% / 0.12);
+  --input: hsl(40 12% 12% / 0.16);
+  --pill-active-bg: hsl(40 12% 12% / 0.08);
 
-  --accent-chroma: hsl(204 74% 34%);
-  --accent-chroma-fg: hsl(205 30% 97%);
+  /* sky — warm azure */
+  --accent-chroma: hsl(205 78% 30%);
+  --accent-chroma-fg: hsl(40 30% 97%);
 }
 
 .dark {
+  /* graphite */
+  --background: hsl(210 6% 7%);
+  --foreground: hsl(210 8% 93%);
+
+  --card: hsl(210 6% 11%);
+  --card-foreground: hsl(210 8% 93%);
+
+  --popover: hsl(210 6% 10%);
+  --popover-foreground: hsl(210 8% 93%);
+
+  --secondary: hsl(210 6% 16%);
+  --secondary-foreground: hsl(210 8% 93%);
+
+  --muted: hsl(210 6% 16%);
+  --muted-foreground: hsl(210 8% 70%);
+
+  --accent: hsl(210 6% 18%);
+  --accent-foreground: hsl(199 80% 64%);
+
+  --destructive: hsl(4 62% 56%);
+  --destructive-foreground: hsl(210 10% 9%);
+  --info: hsl(199 80% 64%);
+  --info-foreground: hsl(210 10% 9%);
+  --success: hsl(152 48% 58%);
+  --success-foreground: hsl(210 10% 9%);
+  --warning: hsl(38 88% 62%);
+  --warning-foreground: hsl(210 10% 9%);
+  --error: hsl(4 62% 56%);
+  --error-foreground: hsl(210 10% 9%);
+
+  --border: hsl(210 8% 93% / 0.12);
+  --input: hsl(210 8% 93% / 0.16);
+  --pill-active-bg: hsl(210 8% 93% / 0.1);
+
   /* sky — dark */
-  --background: hsl(205 28% 8%);
-  --foreground: hsl(203 30% 93%);
-
-  --card: hsl(205 22% 14%);
-  --card-foreground: hsl(203 30% 93%);
-
-  --popover: hsl(205 22% 12%);
-  --popover-foreground: hsl(203 30% 93%);
-
-  --secondary: hsl(205 20% 19%);
-  --secondary-foreground: hsl(203 30% 93%);
-
-  --muted: hsl(205 20% 17%);
-  --muted-foreground: hsl(203 16% 68%);
-
-  --accent: hsl(205 20% 19%);
-  --accent-foreground: hsl(202 72% 66%);
-
-  --destructive: hsl(0 62% 48%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --info: hsl(198 70% 52%);
-  --info-foreground: hsl(198 80% 88%);
-  --success: hsl(158 64% 52%);
-  --success-foreground: hsl(158 70% 92%);
-  --warning: hsl(37 91% 55%);
-  --warning-foreground: hsl(37 95% 92%);
-  --error: hsl(0 62% 48%);
-  --error-foreground: hsl(0 0% 100%);
-
-  --border: hsl(203 30% 93% / 0.12);
-  --input: hsl(203 30% 93% / 0.16);
-  --pill-active-bg: hsl(203 30% 93% / 0.1);
-
-  --accent-chroma: hsl(202 72% 60%);
-  --accent-chroma-fg: hsl(205 28% 8%);
+  --accent-chroma: hsl(199 80% 64%);
+  --accent-chroma-fg: hsl(210 10% 9%);
 }
 
-/* ── oxblood: warm espresso, single burnt-vermilion accent ─────────────── */
+/* ── oxblood: burnt vermilion ───────────────────────────────────────────── */
 [data-accent="oxblood"] {
-  --background: hsl(36 28% 95%);
-  --foreground: hsl(20 16% 12%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(20 16% 12%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(20 16% 12%);
-  --secondary: hsl(32 20% 89%);
-  --secondary-foreground: hsl(20 16% 12%);
-  --muted: hsl(32 20% 89%);
-  --muted-foreground: hsl(20 10% 42%);
-  --accent: hsl(32 20% 89%);
-  --accent-foreground: hsl(6 72% 38%);
-  --border: hsl(20 16% 12% / 0.12);
-  --input: hsl(20 16% 12% / 0.16);
-  --pill-active-bg: hsl(20 16% 12% / 0.08);
-  --accent-chroma: hsl(6 72% 38%);
-  --accent-chroma-fg: hsl(36 28% 95%);
+  --accent: hsl(30 20% 92%);
+  --accent-foreground: hsl(8 72% 38%);
+  --accent-chroma: hsl(8 72% 38%);
+  --accent-chroma-fg: hsl(40 30% 97%);
 }
 .dark[data-accent="oxblood"] {
-  --background: hsl(24 12% 7%);
-  --foreground: hsl(30 22% 92%);
-  --card: hsl(24 10% 12%);
-  --card-foreground: hsl(30 22% 92%);
-  --popover: hsl(24 10% 11%);
-  --popover-foreground: hsl(30 22% 92%);
-  --secondary: hsl(24 8% 17%);
-  --secondary-foreground: hsl(30 22% 92%);
-  --muted: hsl(24 8% 16%);
-  --muted-foreground: hsl(28 12% 66%);
-  --accent: hsl(24 8% 17%);
-  --accent-foreground: hsl(10 78% 68%);
-  --border: hsl(30 22% 92% / 0.12);
-  --input: hsl(30 22% 92% / 0.16);
-  --pill-active-bg: hsl(30 22% 92% / 0.1);
-  --accent-chroma: hsl(10 78% 64%);
-  --accent-chroma-fg: hsl(24 12% 7%);
+  --accent: hsl(24 8% 18%);
+  --accent-foreground: hsl(12 78% 66%);
+  --accent-chroma: hsl(12 78% 66%);
+  --accent-chroma-fg: hsl(210 10% 9%);
 }
 
-/* ── ultramarine: deep navy, single bright blue accent ──────────────────── */
+/* ── ultramarine: deep blue ─────────────────────────────────────────────── */
 [data-accent="ultramarine"] {
-  --background: hsl(228 30% 97%);
-  --foreground: hsl(228 32% 12%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(228 32% 12%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(228 32% 12%);
-  --secondary: hsl(228 26% 91%);
-  --secondary-foreground: hsl(228 32% 12%);
-  --muted: hsl(228 26% 91%);
-  --muted-foreground: hsl(228 12% 42%);
-  --accent: hsl(228 26% 91%);
-  --accent-foreground: hsl(230 70% 42%);
-  --border: hsl(228 32% 12% / 0.12);
-  --input: hsl(228 32% 12% / 0.16);
-  --pill-active-bg: hsl(228 32% 12% / 0.08);
-  --accent-chroma: hsl(230 70% 42%);
-  --accent-chroma-fg: hsl(228 30% 97%);
+  --accent: hsl(40 18% 92%);
+  --accent-foreground: hsl(232 72% 40%);
+  --accent-chroma: hsl(232 72% 40%);
+  --accent-chroma-fg: hsl(40 30% 97%);
 }
 .dark[data-accent="ultramarine"] {
-  --background: hsl(228 32% 8%);
-  --foreground: hsl(225 30% 93%);
-  --card: hsl(228 26% 14%);
-  --card-foreground: hsl(225 30% 93%);
-  --popover: hsl(228 26% 12%);
-  --popover-foreground: hsl(225 30% 93%);
-  --secondary: hsl(228 22% 19%);
-  --secondary-foreground: hsl(225 30% 93%);
-  --muted: hsl(228 22% 17%);
-  --muted-foreground: hsl(224 16% 68%);
-  --accent: hsl(228 22% 19%);
-  --accent-foreground: hsl(228 80% 70%);
-  --border: hsl(225 30% 93% / 0.12);
-  --input: hsl(225 30% 93% / 0.16);
-  --pill-active-bg: hsl(225 30% 93% / 0.1);
-  --accent-chroma: hsl(228 80% 66%);
-  --accent-chroma-fg: hsl(228 32% 8%);
+  --accent: hsl(228 10% 18%);
+  --accent-foreground: hsl(228 80% 72%);
+  --accent-chroma: hsl(228 80% 72%);
+  --accent-chroma-fg: hsl(210 10% 9%);
 }
 
 /*
@@ -254,15 +201,20 @@
   --radius-md: calc(var(--radius) - 1px);
   --radius-sm: calc(var(--radius) - 2px);
 
-  /* Heat ramp remapped to sky: the contribution heatmap follows the accent. */
-  --color-green-200: hsl(200 60% 84%);
-  --color-green-300: hsl(200 64% 72%);
-  --color-green-400: hsl(201 68% 62%);
-  --color-green-500: hsl(202 72% 60%);
-  --color-green-600: hsl(203 66% 42%);
-  --color-green-700: hsl(204 58% 30%);
-  --color-green-800: hsl(205 50% 22%);
-  --color-green-900: hsl(206 44% 16%);
+  /*
+   * Heat ramp derived from the live accent rather than a fixed hue, so the
+   * GitHub contribution calendar follows oxblood and ultramarine too. Each
+   * step is the accent mixed into the page background, which keeps the ramp
+   * monotonic in both light and dark mode.
+   */
+  --color-green-200: color-mix(in oklab, var(--accent-chroma) 16%, var(--background));
+  --color-green-300: color-mix(in oklab, var(--accent-chroma) 30%, var(--background));
+  --color-green-400: color-mix(in oklab, var(--accent-chroma) 46%, var(--background));
+  --color-green-500: color-mix(in oklab, var(--accent-chroma) 62%, var(--background));
+  --color-green-600: color-mix(in oklab, var(--accent-chroma) 76%, var(--background));
+  --color-green-700: color-mix(in oklab, var(--accent-chroma) 88%, var(--background));
+  --color-green-800: color-mix(in oklab, var(--accent-chroma) 94%, var(--background));
+  --color-green-900: var(--accent-chroma);
 
   --animate-pulse-glow: pulse-glow 3.2s ease-in-out infinite;
   --animate-ticker: ticker 42s linear infinite;
@@ -402,15 +354,38 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Three opacity steps carry all hierarchy in this layout. */
+  /*
+   * Three opacity steps carry all hierarchy in this layout. The values are the
+   * lightest pair that keeps .o-3 above 4.5:1 against both the page and the
+   * card in both modes; .5 measured 3.2:1 and failed AA.
+   */
   .o-1 {
     opacity: 1;
   }
   .o-2 {
-    opacity: 0.7;
+    opacity: 0.86;
   }
   .o-3 {
-    opacity: 0.5;
+    opacity: 0.72;
+  }
+
+  /* A labelled hairline: the one divider primitive the page uses. */
+  .rule {
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Micro-label above a block: mono, tracked, muted, never larger than 11px. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* Long-form measure. Prose stops at 68 characters, not at the column edge. */
+  .prose-measure {
+    max-width: 68ch;
   }
 
   /* Flat bordered surface. Deliberately not glassmorphism — a blurred,

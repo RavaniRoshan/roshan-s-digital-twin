@@ -496,8 +496,12 @@ export function Home() {
         </dl>
         <p className="mono mt-4 text-xs o-3">
           the resume is the same document in both places —{" "}
-          <a href={site.identity.resume} download className="text-chroma hover:opacity-70">
-            here
+          <a
+            href={site.identity.resume}
+            download
+            className="text-chroma underline decoration-1 underline-offset-4 hover:opacity-70"
+          >
+            resume
           </a>{" "}
           and in every application.
           <ArrowUpRight className="ml-1 inline size-3" />

@@ -35,8 +35,9 @@ export function Glyph({ name, className }: { name: GlyphName; className?: string
   return (
     <img
       src={`/emoji/${name}.webp`}
-      alt={LABEL[name]}
+      alt=""
       title={LABEL[name]}
+      aria-hidden="true"
       width={18}
       height={18}
       decoding="async"

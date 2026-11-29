@@ -1,6 +1,5 @@
 import { motion } from 'motion/react'
 import * as React from 'react'
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { Badge } from '@/components/spaceui/badge-squircle'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
@@ -530,6 +529,10 @@ export function GitHubActivity({
 
       {/* Heatmap Matrix */}
       <div className="relative z-20 mt-2 flex-1 w-full min-w-0">
+        <p className="sr-only">
+          {finalContributions.totalContributions.toLocaleString()} contributions in the past 52 weeks.
+          The squares are a decorative rendering of that count.
+        </p>
         {/* Mobile view with horizontal ScrollArea */}
         <div className="md:hidden w-full min-w-0">
           <ScrollArea
@@ -579,9 +582,13 @@ export function GitHubActivity({
                       style={{ gap: '2px' }}
                     >
                       {week.contributionDays.map((day, dayIndex) => (
-                        <Tooltip key={dayIndex}>
-                          <TooltipTrigger>
-                            <div className="group/cell relative aspect-square">
+                        <div key={dayIndex}>
+                          
+                            <div
+                          className="group/cell relative aspect-square"
+                          title={`${formatDate(day.date)} — ${day.contributionCount}`}
+                          aria-hidden="true"
+                        >
                               <div
                                 className={cn(
                                   'h-[10px] w-[10px] aspect-square transition-colors duration-150',
@@ -595,21 +602,9 @@ export function GitHubActivity({
                                 )}
                               />
                             </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="bg-popover text-popover-foreground text-xs p-2 rounded-md shadow-md border">
-                            <div className="font-medium">
-                              {day.contributionCount}{' '}
-                              {isRepo
-                                ? day.contributionCount !== 1
-                                  ? 'commits'
-                                  : 'commit'
-                                : day.contributionCount !== 1
-                                  ? 'contributions'
-                                  : 'contribution'}
-                            </div>
-                            <div className="text-muted-foreground">{formatDate(day.date)}</div>
-                          </TooltipContent>
-                        </Tooltip>
+                          
+                          
+                        </div>
                       ))}
                     </motion.div>
                   ))}
@@ -659,9 +654,13 @@ export function GitHubActivity({
                   className="flex flex-col gap-0.75"
                 >
                   {week.contributionDays.map((day, dayIndex) => (
-                    <Tooltip key={dayIndex}>
-                      <TooltipTrigger>
-                        <div className="group/cell relative aspect-square">
+                    <div key={dayIndex}>
+                      
+                        <div
+                          className="group/cell relative aspect-square"
+                          title={`${formatDate(day.date)} — ${day.contributionCount}`}
+                          aria-hidden="true"
+                        >
                           <div
                             className={cn(
                               'h-full w-full aspect-square transition-colors duration-150',
@@ -675,21 +674,9 @@ export function GitHubActivity({
                             )}
                           />
                         </div>
-                      </TooltipTrigger>
-                      <TooltipContent className="bg-popover text-popover-foreground text-xs p-2 rounded-md shadow-md border">
-                        <div className="font-medium">
-                          {day.contributionCount}{' '}
-                          {isRepo
-                            ? day.contributionCount !== 1
-                              ? 'commits'
-                              : 'commit'
-                            : day.contributionCount !== 1
-                              ? 'contributions'
-                              : 'contribution'}
-                        </div>
-                        <div className="text-muted-foreground">{formatDate(day.date)}</div>
-                      </TooltipContent>
-                    </Tooltip>
+                      
+                      
+                    </div>
                   ))}
                 </motion.div>
               ))}

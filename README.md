@@ -65,8 +65,9 @@ description of every head — the plugin and `Seo` both read it, so the served a
 hydrated heads cannot disagree.
 
 `index.html` also carries the boot screen: an inline aperture, monogram and
-cycling status line that paints before the bundle. It fades in at 140 ms, so a
-warm cache never sees it, and fades out when React commits.
+cycling status line that paints before the bundle. It fades in at 260 ms, so a
+warm cache never sees it, and fades out when React commits. The font stylesheet
+is loaded non-blocking so the screen can paint while it is still in flight.
 
 ## navigation
 

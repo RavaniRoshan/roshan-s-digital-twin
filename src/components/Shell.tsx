@@ -43,9 +43,11 @@ function RoleLine() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={ROLES[i]}
-          initial={{ y: "100%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: "-100%", opacity: 0 }}
+          /* Position only, no opacity: the label is text at .o-2, and a fade
+             would drop it under 4.5:1 for the length of every swap. */
+          initial={{ y: "100%" }}
+          animate={{ y: "0%" }}
+          exit={{ y: "-100%" }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="block text-sm leading-tight o-2"
         >

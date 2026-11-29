@@ -543,3 +543,44 @@
     animation: none;
   }
 }
+
+/* The role ticker: four lines (three roles + the first repeated for a seamless
+   wrap), one line per 3.2s. CSS only, so no timer keeps the thread awake. */
+.role-ticker__track {
+  display: flex;
+  flex-direction: column;
+  animation: role-cycle 9.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.role-ticker__track > span {
+  height: 1.25rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+@keyframes role-cycle {
+  0%,
+  29% {
+    transform: translateY(0);
+  }
+  33.33%,
+  62.33% {
+    transform: translateY(-1.25rem);
+  }
+  66.66%,
+  95.66% {
+    transform: translateY(-2.5rem);
+  }
+  100% {
+    transform: translateY(-3.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-ticker__track {
+    animation: none;
+  }
+  .role-ticker__track > span:not(:first-child) {
+    display: none;
+  }
+}

@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ControlPanel } from "@/components/ControlPanel";
 import { GutterField } from "@/components/GutterField";
 import { Noise } from "@/components/Noise";
@@ -29,31 +28,20 @@ const NAV = [
  * layout never reflows, and only ever two words are in flight.
  */
 function RoleLine() {
-  const [i, setI] = useState(0);
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setI((n) => (n + 1) % ROLES.length), 3200);
-    return () => clearInterval(id);
-  }, [reduce]);
-
+  // CSS, not a timer: a setInterval here kept the main thread busy forever, so
+  // Lighthouse never saw an idle window and refused to score the page. The
+  // track holds every role and slides one line at a time; screen readers get
+  // the whole list once instead of watching it change.
   return (
-    <span className="relative block h-5 min-w-[19ch] overflow-hidden text-left">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={ROLES[i]}
-          /* Position only, no opacity: the label is text at .o-2, and a fade
-             would drop it under 4.5:1 for the length of every swap. */
-          initial={{ y: "100%" }}
-          animate={{ y: "0%" }}
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="block text-sm leading-tight o-2"
-        >
-          {ROLES[i]}
-        </motion.span>
-      </AnimatePresence>
+    <span className="role-ticker relative block h-5 min-w-[19ch] overflow-hidden text-left">
+      <span className="sr-only">{ROLES.join(". ")}</span>
+      <span className="role-ticker__track" aria-hidden="true">
+        {[...ROLES, ROLES[0]].map((role, index) => (
+          <span key={`${role}-${index}`} className="block text-sm leading-tight o-2">
+            {role}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

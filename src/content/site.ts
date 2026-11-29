@@ -439,8 +439,8 @@ export const site = {
       proof: {
         claim: "The agent starts in milliseconds, not seconds.",
         measured:
-          "`niki --version` returns in 1.8 ms on a Ryzen 7 4800H — mean of 20 runs after 5 warm-ups.",
-        reproduce: "Run `niki --version` on your own machine.",
+          "niki --version returns in 1.8 ms on a Ryzen 7 4800H — mean of 20 runs after 5 warm-ups.",
+        reproduce: "Run niki --version on your own machine.",
         limit: "Startup time is not agent-turn latency; it measures process cold start only.",
       },
     },
@@ -474,7 +474,7 @@ export const site = {
         claim: "One trace format, installable by anyone, readable by any dashboard.",
         measured:
           "Shipped as one package on both PyPI and npm; traces record every model call, tool call and decision, with cost per step and replay.",
-        reproduce: "`pip install openjck` or `npx openjck --version`.",
+        reproduce: "pip install openjck, or npx openjck --version.",
         limit: "No runtime-overhead benchmark is published — the claim is capability, not speed.",
       },
     },
@@ -541,7 +541,7 @@ export const site = {
         claim: "The paged KV cache reaches vLLM-class utilisation.",
         measured:
           "86.9% effective KV utilisation on a synthetic fragmentation workload; 3.7 tok/s, TTFT p50 1613 ms and TPOT p50 1006 ms on an RTX 3050 Laptop with 4 GB.",
-        reproduce: "`tests/test_phase2_paged.py` and `docs/benchmark.md`; the benchmark target is a Kaggle T4 15 GB.",
+        reproduce: "tests/test_phase2_paged.py and docs/benchmark.md; the benchmark target is a Kaggle T4 15 GB.",
         limit: "The throughput figure is a laptop baseline on 4 GB, not a data-centre number.",
       },
     },
@@ -574,7 +574,7 @@ export const site = {
         claim: "The simpler engine won on accuracy per rupee.",
         measured:
           "System-1 scored 0.558 accuracy against the recurrent reasoning loop's 0.508 at 8.5× the cost, so the loop stays opt-in; 378 tests and 43 of 43 red-team cases across 7 classes, with 15 defects found and fixed.",
-        reproduce: "`make test`, then the evaluation and red-team targets in the README.",
+        reproduce: "make test, then the evaluation and red-team targets in the README.",
         limit:
           "The negative result is reported as found; fine-tuning was measured on a Kaggle T4 ×2, so model sizes are bounded.",
       },

@@ -31,7 +31,7 @@ export interface PageMeta {
 export const HOME_TITLE = `${site.identity.name} — AI Systems Engineer`;
 
 export const HOME_DESCRIPTION =
-  "Ravani Roshan — AI systems engineer. Agent runtimes, capability leases, observability, and LLM serving. Undergraduate, graduating August 2027; open to AI systems internships.";
+  "Ravani Roshan — AI systems engineer. Agent runtimes, capability leases, observability, LLM serving. Graduating 2027; open to AI systems internships.";
 
 function clip(text: string, max = MAX_DESCRIPTION): string {
   const clean = text.replace(/\s+/g, " ").trim();

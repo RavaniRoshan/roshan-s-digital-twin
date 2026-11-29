@@ -19,6 +19,7 @@ npm run build     # tsc -b && vite build; also stamps per-route HTML
 npm test          # vitest (14 tests)
 npm run lint      # eslint; 0 errors expected
 npm run preview   # serve dist locally (does not emulate Vercel cleanUrls)
+node scripts/audit.mjs   # audit the deployed site against these contracts
 ```
 
 ## Architecture
@@ -87,6 +88,7 @@ Push to `main` → Vercel builds and deploys automatically.
 
 ```bash
 npm run build && npm test && npm run lint
+node scripts/audit.mjs   # exit 0 = no P1/P2; run it against production after a deploy
 
 # live head + status matrix
 for p in / /s/refweir /s/niki-agent /s/openjck /s/backstop /s/mini-llm-engine /s/divya; do
@@ -105,6 +107,11 @@ For rendered DOM (CSR), dump it headlessly rather than curling:
 ```
 
 Expect: `id="boot"` absent after load, six `href="/s/…"` anchors present, one `<h1>`.
+
+`scripts/audit.mjs` is the executable form of the invariants above: status codes, canonical
+equality, title/description uniqueness, Open Graph and Twitter completeness, JSON-LD shape,
+markdown twins, sitemap membership and 404 semantics. A new invariant belongs there, not in a
+one-off shell pipeline.
 
 ## Adding content
 

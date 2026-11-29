@@ -447,7 +447,7 @@ export const site = {
     {
       slug: "openjck",
       codename: "openjck",
-      tagline: "agent observability and reliability runtime",
+      tagline: "agent observability runtime",
       summary:
         "Step-level traces, cost accounting, loop detection and replay for agents running anywhere, published as one package on PyPI and npm.",
       role: "observability",

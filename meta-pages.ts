@@ -40,6 +40,7 @@ function headBlock(meta: PageMeta): string {
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:site_name" content="${esc(site.identity.name)}" />`,
+    `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:image" content="${esc(meta.image)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,

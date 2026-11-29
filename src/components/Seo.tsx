@@ -37,6 +37,7 @@ export function Seo() {
     set("property", "og:title", meta.title);
     set("property", "og:description", meta.description);
     set("property", "og:site_name", site.identity.name);
+    set("property", "og:locale", "en_IN");
     set("property", "og:image", meta.image);
     set("name", "twitter:card", "summary_large_image");
     set("name", "twitter:title", meta.title);

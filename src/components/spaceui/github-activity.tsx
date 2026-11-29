@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import * as React from 'react'
 import { Badge } from '@/components/spaceui/badge-squircle'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -569,17 +568,10 @@ export function GitHubActivity({
                 </div>
                 <div className="flex" style={{ gap: '2px' }}>
                   {finalContributions.weeks.map((week, weekIndex) => (
-                    <motion.div
+                    <div
                       key={weekIndex}
-                      initial={{ opacity: 0, scale: 0.5 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{
-                        duration: 0.25,
-                        delay: 0.1 + weekIndex * 0.004,
-                        ease: 'easeOut',
-                      }}
-                      className="flex flex-col"
-                      style={{ gap: '2px' }}
+                      className="gh-cell-in flex flex-col"
+                      style={{ gap: '2px', animationDelay: `${0.1 + weekIndex * 0.004}s` }}
                     >
                       {week.contributionDays.map((day, dayIndex) => (
                         <div key={dayIndex}>
@@ -606,7 +598,7 @@ export function GitHubActivity({
                           
                         </div>
                       ))}
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -642,16 +634,10 @@ export function GitHubActivity({
               }}
             >
               {finalContributions.weeks.map((week, weekIndex) => (
-                <motion.div
+                <div
                   key={weekIndex}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{
-                    duration: 0.25,
-                    delay: 0.1 + weekIndex * 0.004,
-                    ease: 'easeOut',
-                  }}
-                  className="flex flex-col gap-0.75"
+                  className="gh-cell-in flex flex-col gap-0.75"
+                  style={{ animationDelay: `${0.1 + weekIndex * 0.004}s` }}
                 >
                   {week.contributionDays.map((day, dayIndex) => (
                     <div key={dayIndex}>
@@ -678,7 +664,7 @@ export function GitHubActivity({
                       
                     </div>
                   ))}
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>

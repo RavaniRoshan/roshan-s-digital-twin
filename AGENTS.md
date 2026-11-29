@@ -80,6 +80,11 @@ Push to `main` → Vercel builds and deploys automatically.
   `dist/index.html` once and stamps every route from the pristine shell.
 - **React 19 leaves `<title>`/`<meta>` in the body when rendered to string.** We do not do
   SSR, but if that changes, the head injection needs a hoist step.
+- **The GitHub heatmap is a picture, not a widget.** Its 365 cells are `aria-hidden` divs with a
+  native `title`; `sr-only` text carries the count. Rendering them as tooltip buttons gave every
+  cell an unnamed 10px button and cost seconds of main-thread time.
+- **`Row` is one interactive element.** When `onSelect` is set the whole row is the button; the
+  value slot renders a `<span>`. A second button inside it is invalid HTML and a 14px tap target.
 - **`Seo.tsx` removes and re-adds JSON-LD on every route change** (`data-seo-jsonld`) so the
   served graph is not duplicated after hydration.
 - **Tailwind v4**, no config file; tokens are in `src/index.css` under `@theme`/`:root`.

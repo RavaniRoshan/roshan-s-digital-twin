@@ -155,7 +155,7 @@ export const site = {
     name: "Ravani Roshan",
     handle: "RavaniRoshan",
     monogram: "RR",
-    avatar: "https://avatars.githubusercontent.com/u/153442693?v=4",
+    avatar: "/avatar.webp",
     role: "AI systems engineer",
     discipline: "agent infrastructure · LLM systems · developer tooling",
     location: "Ahmedabad, IN",

@@ -220,3 +220,41 @@ You have implemented all three. Rehearse saying so in the interviewer's vocabula
   rewrite.
 - The site is now good enough. From here the constraint is distribution and applications,
   not markup.
+
+---
+
+## 8. Performance — measured, not assumed
+
+Run on the deployed site, Lighthouse 12, mobile emulation, Chrome DevTools throttling
+(4× CPU / slow 4G). This is a harsher number than the default Lantern simulation, so treat
+it as the floor, not the score a visitor experiences.
+
+| Date | Perf | A11y | Best practices | SEO | TBT |
+|---|---|---|---|---|---|
+| 29 Nov 2026, before the a11y pass | 50 | 88 | 100 | 92 | 3.1 s (simulated) |
+| 29 Nov 2026, after the a11y pass | 52 | 100 | 96 → 100 | 100 | 11.4 s (devtools) |
+
+What changed in the code:
+
+- The contribution heatmap stopped being 365 unnamed tooltip buttons. It is `aria-hidden`
+  cells with a native title, the count in `sr-only`, and a CSS stagger instead of a motion
+  library animation per week.
+- `Row` no longer nests a button inside a button, so the tap target is the whole row.
+- The header avatar is self-hosted (`/avatar.webp`, 3.8 kB) instead of a GitHub request that
+  can reset and log a console error.
+- The interactive budget demo is a separate chunk, so it is not parsed before first paint.
+
+**What is still slow, honestly:** the main bundle is ~650 kB (215 kB gzip) because React 19,
+the motion library, and the whole single page ship together. TBT is dominated by script
+evaluation. The structural fixes, in order of payoff:
+
+1. Replace `BlurRevealText`'s per-word motion spans with a CSS animation (same look, no
+   rAF loop). This is the largest remaining single win.
+2. Split each below-the-fold section into its own lazily mounted component, gated on an
+   `IntersectionObserver`, so first paint carries only the masthead and position.
+3. If it ever matters more than the current design, prerender the homepage HTML at build
+   time and hydrate it instead of mounting into an empty `#root`. That fixes LCP; it is a
+   real change to the rendering model, not a tweak.
+
+Do not chase the simulated score by hiding content behind animations. The boot screen
+already covers the gap on a slow phone, which is the part a visitor actually feels.

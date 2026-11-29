@@ -116,19 +116,12 @@ export function Row({
             <span className={cn("bg-background text-sm", muted ? "o-3 line-through" : "o-2")}>
               {value ?? "case →"}
             </span>
-          ) : onSelect ? (
-            <button
-              type="button"
-              onClick={onSelect}
-              className={cn(
-                "bg-background cursor-pointer text-sm transition-opacity",
-                muted ? "o-3 line-through" : "o-2 hover:o-1",
-              )}
-            >
-              {value ?? "open ↗"}
-            </button>
           ) : (
-            <span className={cn("bg-background text-sm", muted ? "o-3" : "o-2")}>{value}</span>
+            // The row itself is the button when onSelect is set; a nested
+            // button here would be invalid HTML and a 14px tap target.
+            <span className={cn("bg-background text-sm", muted ? "o-3" : "o-2")}>
+              {value ?? "open ↗"}
+            </span>
           )}
         </span>
       )}

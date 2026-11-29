@@ -11,13 +11,16 @@ import { CopyButton } from "@/components/spaceui/copy";
 import { SignalRow } from "@/components/Glyph";
 import { Logo } from "@/components/Logo";
 import { Animoji } from "@/components/Animoji";
-import { BudgetDemo } from "@/components/BudgetDemo";
 import { ResearchCard } from "@/components/Research";
 import { SpotifyDock } from "@/components/SpotifyDock";
 import { site, stats, type Track } from "@/content/site";
 
 const GitHubActivity = lazy(() =>
   import("@/components/spaceui/github-activity").then((m) => ({ default: m.GitHubActivity })),
+);
+
+const BudgetDemo = lazy(() =>
+  import("@/components/BudgetDemo").then((m) => ({ default: m.BudgetDemo })),
 );
 
 const email = "ravaniroshansingh@gmail.com";
@@ -324,7 +327,13 @@ export function Home() {
           consecutive failures; drop the budget and it trips on spend instead. Nothing here is a
           recording.
         </p>
-        <BudgetDemo />
+        <Suspense
+          fallback={
+            <div className="h-[280px] rounded border bg-card" aria-hidden />
+          }
+        >
+          <BudgetDemo />
+        </Suspense>
       </Block>
 
       <Block id="notes">

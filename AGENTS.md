@@ -1,0 +1,123 @@
+# AGENTS.md
+
+Instructions for any agent working in this repository. `design.md` is the visual contract;
+this file is the engineering contract. Read both before changing anything.
+
+## What this is
+
+A single-page personal site for **Ravani Roshan**, a computer science undergraduate targeting
+AI-systems / agent-infrastructure internships (Ahmedabad → Bengaluru, graduating August 2027).
+It is a Vite + React 19 + TypeScript SPA, Tailwind v4, no backend, deployed on Vercel from
+`main`. Its job is to make one person legible in thirty seconds and to be the canonical page
+for his name.
+
+## Commands
+
+```bash
+npm run dev       # Vite dev server
+npm run build     # tsc -b && vite build; also stamps per-route HTML
+npm test          # vitest (14 tests)
+npm run lint      # eslint; 0 errors expected
+npm run preview   # serve dist locally (does not emulate Vercel cleanUrls)
+```
+
+## Architecture
+
+```
+index.html            boot screen (inline CSS/JS) + the shell React mounts into
+src/content/site.ts   the single content source: identity, six systems, now, notes, …
+src/lib/meta.ts       one description of every route's head (title, canonical, JSON-LD)
+src/components/Seo.tsx   client-side head writer; re-reads meta on navigation
+meta-pages.ts         build plugin: stamps dist/s/<slug>.html and dist/404.html
+llms.ts               build plugin: llms.txt, llms-full.txt, sitemap.xml, md/<slug>.md
+vercel.json           cleanUrls, trailingSlash:false — no SPA rewrites
+```
+
+Routing is `/` and `/s/:slug` only. There is no SSR: the HTML body is always the same shell,
+and React renders into `#root`. The per-route files exist **for the head**, not the body.
+
+## Invariants — breaking one of these is a bug
+
+1. **Canonical equals the route it is served from.** `pageMeta(path)` derives it from
+   `site.url + normalizePath(pathname)`. Never hardcode `${origin}/` again; that bug made
+   all six case files declare themselves duplicates of the homepage.
+2. **The sitemap lists only URLs that return 200.** Seven entries: `/` and six `/s/<slug>`.
+   Do not add `404`, and do not add `lastmod` from the build clock.
+3. **Every navigation is an anchor.** `IconGrid`, `Row` (`to=`), and `RackTable` all render
+   real links. A `button` with `onClick={() => navigate()}` is invisible to crawlers and
+   keyboard users. Do not reintroduce one.
+4. **Content lives in `src/content/site.ts`.** The page, the sitemap, the JSON-LD, and
+   `llms.txt` must not disagree. Add a field once, read it everywhere.
+5. **No unverifiable claims.** No invented users, downloads, adoption, or benchmarks. Numbers
+   carry their frame (measured on what, compared with what) or they are removed. Negative
+   results stay on the page — Divya's recurrent loop underperforming is deliberate.
+6. **Contrast floor is 4.5:1** for every text node in both modes and all three accents.
+   `.o-1/.o-2/.o-3` are the only opacity steps, and `.o-3` is the floor.
+7. **Motion respects `prefers-reduced-motion`.** The reduced state renders final content
+   immediately; it never hides text behind an animation.
+
+## Deploy and routing
+
+Push to `main` → Vercel builds and deploys automatically.
+
+- `cleanUrls: true` serves `/s/refweir` from `s/refweir.html`.
+- `trailingSlash: false` makes `/s/refweir/` redirect to the canonical form.
+- **Do not add a `rewrites` rule for `/s/:slug`.** It would shadow the static files or
+  resurrect the soft-404 (200 for unknown slugs). Unknown slugs are supposed to 404.
+- `404.html` is emitted from the same shell, so the branded fault page renders and returns
+  a real 404 with `noindex`.
+
+## Gotchas
+
+- **`https://backinstop.vercel.app` is the real Backstop demo.** The spelling looks wrong and
+  is the deployed name. `backstop.vercel.app` is an unrelated Clerk template. Do not "fix" it.
+- **The boot screen must stay inline in `index.html`.** It is the only thing that paints
+  before the bundle. Its palette is a deliberate duplicate of `index.css`; update both.
+- **The Google Fonts stylesheet is intentionally non-blocking** (`media="print"` + swap). A
+  render-blocking font request blanks the boot screen on slow connections.
+- **`meta-pages.ts` runs in `closeBundle`**, after Vite has written `dist`. It reads
+  `dist/index.html` once and stamps every route from the pristine shell.
+- **React 19 leaves `<title>`/`<meta>` in the body when rendered to string.** We do not do
+  SSR, but if that changes, the head injection needs a hoist step.
+- **`Seo.tsx` removes and re-adds JSON-LD on every route change** (`data-seo-jsonld`) so the
+  served graph is not duplicated after hydration.
+- **Tailwind v4**, no config file; tokens are in `src/index.css` under `@theme`/`:root`.
+
+## Verifying a change
+
+```bash
+npm run build && npm test && npm run lint
+
+# live head + status matrix
+for p in / /s/refweir /s/niki-agent /s/openjck /s/backstop /s/mini-llm-engine /s/divya; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://roshan-s-digital-twin.vercel.app$p"
+done
+curl -s https://roshan-s-digital-twin.vercel.app/s/refweir | grep -o 'rel="canonical"[^>]*'
+curl -s -o /dev/null -w '%{http_code}\n' https://roshan-s-digital-twin.vercel.app/s/nope   # expect 404
+```
+
+For rendered DOM (CSR), dump it headlessly rather than curling:
+
+```bash
+~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome \
+  --headless=new --no-sandbox --disable-gpu --virtual-time-budget=5000 \
+  --dump-dom https://roshan-s-digital-twin.vercel.app/ > /tmp/dom.html
+```
+
+Expect: `id="boot"` absent after load, six `href="/s/…"` anchors present, one `<h1>`.
+
+## Adding content
+
+- New system: add to `site.systems` with `slug`, `codename`, `tagline`, `summary`, `problem`,
+  `approach[]`, `capabilities[]`. The sitemap, case page, JSON-LD, and `md/` twin follow
+  automatically. Update `src/content/site.test.ts` if the count assertion changes.
+- New section: see `design.md` §9. Keep the `SectionLabel n` sequence in page order.
+- New route: add it to `pageMeta()` **and** to the sitemap emitter, or it will not be indexed
+  and will inherit the wrong canonical.
+
+## Out of scope here
+
+The off-site half of ranking — Search Console submission, duplicate deployments
+(`roshans-portfolio-site.vercel.app`, `roshan-s-digital-twin.onrender.com`), reciprocal profile
+links, and a custom domain — is tracked in `docs/seo-playbook.md`, not in code. Do not
+simulate it with hidden text, link schemes, or directory spam.

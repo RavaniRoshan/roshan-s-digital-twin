@@ -79,7 +79,7 @@ export function SystemPage() {
             rel="noreferrer"
             className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
           >
-            <Github className="size-3.5" /> repository
+            <Github className="size-3.5" /> source code
           </a>
           {system.homepage && (
             <a
@@ -88,7 +88,7 @@ export function SystemPage() {
               rel="noreferrer"
               className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
             >
-              live <ArrowUpRight className="size-3.5" />
+              live demo <ArrowUpRight className="size-3.5" />
             </a>
           )}
         </div>

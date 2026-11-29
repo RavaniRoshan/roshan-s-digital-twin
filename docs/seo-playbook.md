@@ -232,7 +232,12 @@ it as the floor, not the score a visitor experiences.
 | Date | Perf | A11y | Best practices | SEO | TBT |
 |---|---|---|---|---|---|
 | 29 Nov 2026, before the a11y pass | 50 | 88 | 100 | 92 | 3.1 s (simulated) |
-| 29 Nov 2026, after the a11y pass | 52 | 100 | 96 → 100 | 100 | 11.4 s (devtools) |
+| 29 Nov 2026, after the a11y pass | 52 | 100 | 100 | 100 | 11.4 s (devtools) |
+| 29 Nov 2026, after the main-thread pass | 49 | 100 | 100 | 100 | 1.9 s (simulated) |
+
+The last row is the honest number now: the accessibility, best-practices, and SEO categories
+are perfect, and blocking time fell from 3.1 s to 1.9 s. FCP/LCP stay near 4 s because the hero
+is client-rendered, and Lighthouse's simulation charges the whole JavaScript chain to them.
 
 What changed in the code:
 
@@ -243,6 +248,9 @@ What changed in the code:
 - The header avatar is self-hosted (`/avatar.webp`, 3.8 kB) instead of a GitHub request that
   can reset and log a console error.
 - The interactive budget demo is a separate chunk, so it is not parsed before first paint.
+- The role ticker is a CSS keyframe instead of a `setInterval` that re-rendered the masthead
+  every 3.2 s. That timer alone kept the page from ever reaching an idle window, which is why
+  one Lighthouse run returned a performance score of 0 with no TBT at all.
 
 **What is still slow, honestly:** the main bundle is ~650 kB (215 kB gzip) because React 19,
 the motion library, and the whole single page ship together. TBT is dominated by script
@@ -251,7 +259,8 @@ evaluation. The structural fixes, in order of payoff:
 1. ~~Replace `BlurRevealText`'s per-word motion spans with a CSS animation~~ — done. The
    reveal is now one keyframe per word with a delay, so the compositor animates it.
 2. Split each below-the-fold section into its own lazily mounted component, gated on an
-   `IntersectionObserver`, so first paint carries only the masthead and position.
+   `IntersectionObserver`, so first paint carries only the masthead and position. The ticker
+   and the hero reveal are already CSS-only; the remaining cost is React itself.
 3. If it ever matters more than the current design, prerender the homepage HTML at build
    time and hydrate it instead of mounting into an empty `#root`. That fixes LCP; it is a
    real change to the rendering model, not a tweak.

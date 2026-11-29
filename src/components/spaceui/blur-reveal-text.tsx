@@ -1,5 +1,4 @@
 import * as React from 'react'
-import { motion, useInView, type Variants } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 export type SplitMode = 'words' | 'characters' | 'lines'
@@ -15,7 +14,7 @@ export interface BlurRevealTextProps extends React.HTMLAttributes<HTMLElement> {
   className?: string
   /** Custom class for each word/character token */
   segmentClassName?: string
-  /** Splitting strategy: 'words', 'characters', or 'lines'. @default "words" */
+  /** Splitting strategy: 'words' | 'characters' | 'lines'. @default "words" */
   splitBy?: SplitMode
   /** Delay between each animated segment in seconds. @default 0.05 */
   stagger?: number
@@ -29,28 +28,33 @@ export interface BlurRevealTextProps extends React.HTMLAttributes<HTMLElement> {
   direction?: RevealDirection
   /** Distance in pixels tokens move along the Y-axis. @default 8 */
   yOffset?: number
-  /** Whether animation triggers only when element enters the viewport. @default true */
+  /**
+   * Kept for API compatibility. The reveal is CSS-driven and runs on mount, so
+   * there is no observer to gate it; the hero is above the fold anyway.
+   */
   inView?: boolean
-  /** Only animate once when entering view. @default true */
+  /** Unused by the CSS implementation; kept so call sites do not change. */
   once?: boolean
-  /** Changing this key triggers a replay of the animation */
+  /** Changing this key replays the animation. */
   replayKey?: string | number
-  /** Overrides how each segment renders, e.g. to run it through Textmoji. Defaults to the raw segment text. */
+  /** Overrides how each segment renders, e.g. to run it through Textmoji. */
   renderSegment?: (segment: string) => React.ReactNode
 }
 
-function splitText(text: string, mode: SplitMode): string[] {
-  if (!text) return []
-  if (mode === 'characters') {
-    return Array.from(text)
-  }
-  if (mode === 'lines') {
-    return text.split('\n')
-  }
-  // Default: words (splitting by spaces while preserving word tokens)
-  return text.split(' ')
+export function splitText(text: string, mode: SplitMode): string[] {
+  if (mode === 'characters') return text.split('')
+  if (mode === 'lines') return text.split('\n')
+  return text.split(/(\s+)/).filter(Boolean)
 }
 
+/**
+ * Word-by-word blur reveal.
+ *
+ * This used to be one `motion.span` per word, animated by the motion library's
+ * requestAnimationFrame loop. On a phone that loop was the single largest block
+ * of main-thread work on the page. The same look is a CSS keyframe with a
+ * per-word delay, so the compositor does the work and JavaScript stays free.
+ */
 export const BlurRevealText: React.FC<BlurRevealTextProps> = ({
   text,
   as: Component = 'p',
@@ -63,54 +67,18 @@ export const BlurRevealText: React.FC<BlurRevealTextProps> = ({
   duration = 0.35,
   direction = 'up',
   yOffset = 8,
-  inView = true,
-  once = true,
+  inView: _inView,
+  once: _once,
   replayKey,
   renderSegment,
   style,
   ...props
 }) => {
-  const containerRef = React.useRef<HTMLElement | null>(null)
-  const isElementInView = useInView(containerRef, { once })
-
-  const shouldAnimate = inView ? isElementInView : true
-
   const segments = React.useMemo(() => splitText(text, splitBy), [text, splitBy])
-
   const initialY = direction === 'up' ? yOffset : direction === 'down' ? -yOffset : 0
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: stagger,
-        delayChildren: delay,
-      },
-    },
-  }
-
-  const segmentVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      filter: `blur(${blurAmount})`,
-      y: initialY,
-      willChange: 'filter, transform, opacity',
-    },
-    visible: {
-      opacity: 1,
-      filter: 'none',
-      y: 0,
-      willChange: 'auto',
-      transition: { duration, ease: [0.25, 0.1, 0.25, 1] },
-    },
-  }
-
-  const MotionComponent = motion.create(Component)
-
   return (
-    <MotionComponent
-      ref={containerRef as React.Ref<any>}
+    <Component
       key={replayKey}
       className={cn(
         'inline-flex flex-wrap items-baseline',
@@ -118,28 +86,36 @@ export const BlurRevealText: React.FC<BlurRevealTextProps> = ({
         className?.includes('text-right') && 'justify-end',
         className,
       )}
-      initial="hidden"
-      animate={shouldAnimate ? 'visible' : 'hidden'}
-      variants={containerVariants}
-      style={style}
+      style={
+        {
+          ...style,
+          '--word-blur': blurAmount,
+          '--word-y': `${initialY}px`,
+          '--word-duration': `${duration}s`,
+        } as React.CSSProperties
+      }
       aria-label={text}
       {...(props as any)}
     >
       {segments.map((segment, index) => {
         const isSpace = segment === ' '
         const displayText =
-          splitBy === 'words' ? segment + (index < segments.length - 1 ? '\u00A0' : '') : isSpace ? '\u00A0' : segment
+          splitBy === 'words'
+            ? segment + (index < segments.length - 1 ? '\u00A0' : '')
+            : isSpace
+              ? '\u00A0'
+              : segment
 
         return (
-          <motion.span
+          <span
             key={`${segment}-${index}`}
-            variants={segmentVariants}
-            className={cn('inline-block whitespace-pre', segmentClassName)}
+            className={cn('word-in inline-block whitespace-pre', segmentClassName)}
+            style={{ animationDelay: `${delay + index * stagger}s` }}
           >
             {renderSegment ? renderSegment(displayText) : displayText}
-          </motion.span>
+          </span>
         )
       })}
-    </MotionComponent>
+    </Component>
   )
 }

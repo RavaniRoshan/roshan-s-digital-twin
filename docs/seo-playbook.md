@@ -248,8 +248,8 @@ What changed in the code:
 the motion library, and the whole single page ship together. TBT is dominated by script
 evaluation. The structural fixes, in order of payoff:
 
-1. Replace `BlurRevealText`'s per-word motion spans with a CSS animation (same look, no
-   rAF loop). This is the largest remaining single win.
+1. ~~Replace `BlurRevealText`'s per-word motion spans with a CSS animation~~ — done. The
+   reveal is now one keyframe per word with a delay, so the compositor animates it.
 2. Split each below-the-fold section into its own lazily mounted component, gated on an
    `IntersectionObserver`, so first paint carries only the masthead and position.
 3. If it ever matters more than the current design, prerender the homepage HTML at build

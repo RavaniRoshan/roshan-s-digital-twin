@@ -273,7 +273,7 @@ export function Home() {
       <Block id="signals">
         <SectionLabel n={6}>signals</SectionLabel>
         <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {site.achievements.map((a) => (
+          {site.signals.map((a) => (
             <div key={a.id} className="flex items-start gap-3 border-b pb-2">
               <span className="mono w-6 shrink-0 pt-px text-xs text-chroma tabular-nums">
                 {a.count}&times;

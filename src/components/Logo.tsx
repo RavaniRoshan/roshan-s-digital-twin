@@ -50,6 +50,7 @@ export function Logo({
 export function languageLogo(lang: string): LogoId | null {
   const map: Record<string, LogoId> = {
     rust: "rust",
+    go: "go",
     python: "python",
     typescript: "typescript",
     zig: "zig",

@@ -1,6 +1,6 @@
 import { site } from "./src/content/site";
 
-const origin = "https://ravani-roshan.pages.dev";
+const origin = site.url;
 
 /** One canonical markdown document per system, plus the two llms indexes. */
 function systemDoc(slug: string): string {
@@ -20,7 +20,6 @@ function systemDoc(slug: string): string {
     `- language: ${s.language}`,
     `- runtime: ${s.runtime}`,
     ...(s.license ? [`- license: ${s.license}`] : []),
-    `- stars: ${s.stars}`,
     `- topics: ${s.topics.join(", ")}`,
     `- repository: ${s.href}`,
     ...(s.homepage ? [`- homepage: ${s.homepage}`] : []),
@@ -50,6 +49,10 @@ function fullDoc(): string {
     "",
     `Location: ${i.location} (${i.timezone})`,
     "",
+    `Availability: ${i.availability.status} — ${i.availability.seeking}; based in ${i.availability.based}, open to ${i.availability.openTo}; graduating ${i.availability.graduating}`,
+    "",
+    `Resume: ${origin}${i.resume}`,
+    "",
     "## summary",
     "",
     i.summary,
@@ -70,7 +73,7 @@ function fullDoc(): string {
         "",
         `- status: ${s.status} · language: ${s.language} · runtime: ${s.runtime}`,
         ...(s.license ? [`- license: ${s.license}`] : []),
-        `- stars: ${s.stars} · topics: ${s.topics.join(", ")}`,
+        `- topics: ${s.topics.join(", ")}`,
         `- repository: ${s.href}`,
         ...(s.homepage ? [`- homepage: ${s.homepage}`] : []),
         `- detail: ${origin}/s/${s.slug}`,
@@ -85,6 +88,22 @@ function fullDoc(): string {
         "",
       ].join("\n");
     }),
+    "## research",
+    "",
+    ...site.research.flatMap((r) => [
+      `### ${r.title}`,
+      "",
+      r.venue,
+      "",
+      r.summary,
+      "",
+      ...r.metrics.map((m) => `- ${m.label}: ${m.value}`),
+      "",
+      `> ${r.caveat}`,
+      "",
+      `- repository: ${r.href}`,
+      "",
+    ]),
     "## capabilities",
     "",
     ...site.skills.map((t) => `### ${t.track}\n\n${t.items.map((x) => `- ${x.name} (${x.level})`).join("\n")}\n`),
@@ -116,8 +135,10 @@ function indexDoc(): string {
     "",
     i.summary,
     "",
-    "Single-column personal site. Autonomous agent systems, hermetic sandboxes,",
-    "token budgets, deterministic policy runtimes, and local inference.",
+    "Single-column personal site. Agent runtimes, sandboxing, capability leases,",
+    "token budgets, observability, and LLM serving.",
+    "",
+    `- [Resume](${origin}/resume.pdf) — one page, PDF`,
     "",
     "## pages",
     "",

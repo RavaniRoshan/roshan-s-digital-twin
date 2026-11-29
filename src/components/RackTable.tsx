@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   flexRender,
   getCoreRowModel,
@@ -23,7 +24,7 @@ type Row = System;
  * composing them blind was a worse bet than ~50 lines of controlled markup
  * that matches the hairline layout exactly.
  */
-export function RackTable({ onOpen }: { onOpen: (slug: string) => void }) {
+export function RackTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const data = useMemo(() => site.systems as readonly Row[], []);
@@ -35,10 +36,13 @@ export function RackTable({ onOpen }: { onOpen: (slug: string) => void }) {
         header: "system",
         accessorFn: (r) => r.codename,
         cell: ({ row }) => (
-          <span className="flex items-center gap-2">
+          <Link
+            to={`/s/${row.original.slug}`}
+            className="flex items-center gap-2 after:absolute after:inset-0 after:content-['']"
+          >
             <AppIcon slug={row.original.slug} size="sm" />
             <span className="truncate font-semibold">{row.original.codename}</span>
-          </span>
+          </Link>
         ),
       },
       {
@@ -110,9 +114,8 @@ export function RackTable({ onOpen }: { onOpen: (slug: string) => void }) {
           {table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
-              onClick={() => onOpen(row.original.slug)}
               className={cn(
-                "cursor-pointer border-b transition-colors last:border-b-0 hover:bg-accent/40",
+                "relative border-b transition-colors last:border-b-0 hover:bg-accent/40",
               )}
             >
               {row.getVisibleCells().map((cell) => (

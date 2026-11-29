@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 /** Section rhythm: the reference spaces every block by a fixed 4rem. */
@@ -67,6 +68,7 @@ export function Row({
   badge,
   value,
   href,
+  to,
   lead,
   muted = false,
   onSelect,
@@ -76,6 +78,8 @@ export function Row({
   badge?: string;
   value?: string;
   href?: string;
+  /** In-app route. Renders the whole row as an anchor so it is crawlable. */
+  to?: string;
   lead?: ReactNode;
   muted?: boolean;
   onSelect?: () => void;
@@ -89,7 +93,7 @@ export function Row({
         {badge && <span className="mono shrink-0 o-3">{badge}</span>}
       </span>
 
-      {(value || href || onSelect) && (
+      {(value || href || to || onSelect) && (
         <span className="absolute top-0 right-4 bottom-0 z-10 flex items-center">
           <span
             aria-hidden
@@ -108,6 +112,10 @@ export function Row({
             >
               {value ?? "open ↗"}
             </a>
+          ) : to ? (
+            <span className={cn("bg-background text-sm", muted ? "o-3 line-through" : "o-2")}>
+              {value ?? "case →"}
+            </span>
           ) : onSelect ? (
             <button
               type="button"
@@ -131,6 +139,14 @@ export function Row({
     "bleed relative flex items-center justify-between py-3 transition-colors",
     className,
   );
+
+  if (to) {
+    return (
+      <Link to={to} className={shell}>
+        {inner}
+      </Link>
+    );
+  }
 
   if (onSelect && !href) {
     return (

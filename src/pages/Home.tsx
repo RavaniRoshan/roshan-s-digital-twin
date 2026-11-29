@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileDown, Mail } from "lucide-react";
 import { LoadingOrb } from "@/components/orb/loading";
 import { Block, Row, SectionLabel, SquareControl } from "@/components/Rows";
@@ -165,8 +165,6 @@ function Deck() {
 }
 
 export function Home() {
-  const navigate = useNavigate();
-  const open = useCallback((slug: string) => navigate(`/s/${slug}`), [navigate]);
   const [playing, setPlaying] = useState<Track | null>(null);
 
   return (
@@ -218,11 +216,40 @@ export function Home() {
             { glyph: "chart", label: "observable" },
           ]}
         />
+
+        <div className="mt-6 border-t pt-4">
+          <p className="mono mb-2 flex items-baseline justify-between text-[0.625rem] tracking-[0.14em] uppercase o-3">
+            <span>now</span>
+            <span>{site.now.updated}</span>
+          </p>
+          <dl>
+            {site.now.items.map((n) => (
+              <div
+                key={n.label}
+                className="grid grid-cols-[5.5rem_1fr] gap-3 py-1.5 sm:grid-cols-[7rem_1fr]"
+              >
+                <dt className="mono text-[0.625rem] tracking-[0.1em] uppercase o-3">{n.label}</dt>
+                <dd className="text-sm leading-relaxed o-2">
+                  {n.href ? (
+                    <Link
+                      to={n.href}
+                      className="underline decoration-1 underline-offset-4 transition-opacity hover:o-1"
+                    >
+                      {n.body}
+                    </Link>
+                  ) : (
+                    n.body
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </Block>
 
       <Block id="rack">
         <SectionLabel n={2}>rack</SectionLabel>
-        <IconGrid onOpen={open} />
+        <IconGrid />
         <div className="mt-6 border-t">
           {site.systems.map((s) => (
             <Row
@@ -230,7 +257,7 @@ export function Home() {
               label={s.codename}
               badge={s.status}
               value={s.language}
-              onSelect={() => open(s.slug)}
+              to={`/s/${s.slug}`}
             />
           ))}
         </div>
@@ -246,7 +273,7 @@ export function Home() {
 
       <Block id="index">
         <SectionLabel n={4}>rack index</SectionLabel>
-        <RackTable onOpen={open} />
+        <RackTable />
         <p className="mt-3 text-xs o-3">sortable · click any row for the case file</p>
       </Block>
 

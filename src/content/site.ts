@@ -98,6 +98,13 @@ export interface Note {
   href?: string;
 }
 
+/** The "now" strip: what is true this month, not a biography. */
+export interface NowItem {
+  label: string;
+  body: string;
+  href?: string;
+}
+
 export type LogoId =
   | "rust"
   | "go"
@@ -160,7 +167,7 @@ export const site = {
       "I build the engineering layer around AI models: the runtimes agents execute in, the budgets that bound them, the policy that gates them, and the observability that explains them when they fail.",
     bio: [
       "Most of my work sits one layer below the agent — the sandbox it runs in, the budget that bounds it, the policy that gates it. A demo proves an agent can act; infrastructure proves you can still operate it at 3am.",
-      "I am an undergraduate in computer science, graduating August 2027, looking for an internship on AI systems or agent infrastructure. Ahmedabad now, Bengaluru next. What follows is the evidence: six systems, one manuscript, and the rest of the public repositories.",
+      "I am a computer science undergraduate at Silver Oak University, graduating August 2027, looking for an internship on AI systems or agent infrastructure. Ahmedabad now, Bengaluru next. What follows is the evidence: six systems, one manuscript, and the rest of the public repositories.",
     ],
     statement:
       "Reliability and containment are first-class features. A swarm of agents should never become a very confident expense report.",
@@ -180,6 +187,30 @@ export const site = {
       },
       { label: "email", handle: "ravaniroshansingh", href: "mailto:ravaniroshansingh@gmail.com" },
     ] satisfies SocialLink[],
+  },
+
+  /**
+   * What is true this month. Three lines, dated, cheap to update — the part of
+   * a personal site that proves someone is still home.
+   */
+  now: {
+    updated: "november 2026",
+    items: [
+      {
+        label: "building",
+        body: "refweir's capability leases, and the IC2E manuscript on carbon-aware routing.",
+        href: "/s/refweir",
+      },
+      {
+        label: "last failure",
+        body: "divya's recurrent reasoning loop lost to its simpler default. the numbers, and the note, stay on the page.",
+        href: "/s/divya",
+      },
+      {
+        label: "next",
+        body: "bengaluru, once an ai-systems internship lands. ahmedabad until then.",
+      },
+    ] satisfies NowItem[],
   },
 
   /**

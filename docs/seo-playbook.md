@@ -12,10 +12,12 @@ Status as of **29 November 2026**.
 | `now` strip, named university, negative result on the page | done (code) |
 | Sitemap without build-clock `lastmod`; unknown slugs 404 | done (code) |
 | Search Console verification | done (meta tag present) |
-| URL Inspection + Request Indexing | **yours** |
-| Duplicate deployments retired | **yours** |
-| Reciprocal profile links | **yours** |
-| Custom domain | **yours** |
+| URL Inspection + Request Indexing | **yours** — needs the GSC UI |
+| Duplicate deployments retired | done — three Vercel hosts 301; Render remains |
+| GitHub profile README + pinned systems | README and links done; pins are web-only |
+| Reciprocal profile links | **yours** — the site already links out; the profiles must link back |
+| Custom domain | **yours** — requires buying one |
+| Four dev.to drafts | written in `content/posts/`, awaiting a `DEV_TO_API_KEY` |
 
 **Ownership:** rows marked *done (code)* are the repository's and stay true only while
 `node scripts/audit.mjs` exits 0. Every row marked **yours** is owned by Roshan and cannot be
@@ -43,7 +45,11 @@ speed anything up.
 Record the verdict for `/` (indexed / crawled-not-indexed / discovered-not-indexed). That one
 line tells you whether the canonical fix was the whole problem.
 
-**1.2 Retire the duplicates.** Three hosts publish the same identity with no canonical:
+**1.2 Retire the duplicates.** Done on the Vercel side, with 301s that preserve paths:
+`roshans-portfolio-site`, `roshan-home-omega`, and `ravani-roshan-singh` all redirect to the
+canonical site. (`ravani-roshan-singh` needed Bot Protection turned off — the challenge was
+answering 429 before the redirect.) What remains is the Render service, which needs the Render
+dashboard. The original advice, kept for the record:
 
 - `roshans-portfolio-site.vercel.app` — older copy, different title
 - `roshan-s-digital-twin.onrender.com` — same title, live, no canonical
@@ -267,3 +273,29 @@ evaluation. The structural fixes, in order of payoff:
 
 Do not chase the simulated score by hiding content behind animations. The boot screen
 already covers the gap on a slow phone, which is the part a visitor actually feels.
+
+---
+
+## 9. What the operator CLI already did (30 Nov 2026)
+
+`npm run roshan -- status` prints this state at any time.
+
+- **Three duplicate Vercel hosts now 301 to the canonical site**, path-preserving:
+  `roshans-portfolio-site.vercel.app`, `roshan-home-omega.vercel.app`,
+  `ravani-roshan-singh.vercel.app`. The last one was returning 429 to everything because its
+  project had Bot Protection set to *challenge*; that is now off for that project.
+- **The GitHub profile points at the site.** `blog` was still the Render duplicate; it is now the
+  canonical URL, the bio is the current positioning, and `README.md` lists the six systems with
+  their measured claims.
+- **Four post drafts exist** in `content/posts/`, each carrying a canonical URL. They are the
+  off-site mentions the name query needs.
+
+Still manual, because no CLI or key on this machine can do it:
+
+| Action | Why it is manual | Time |
+|---|---|---|
+| Add `DEV_TO_API_KEY`, run `npm run roshan -- posts --apply` | dev.to keys are generated in account settings | 3 min |
+| Pin `openjck`, `mini-llm-engine`, `divya` on the GitHub profile | pinned items have no public API | 1 min |
+| Retire `roshan-s-digital-twin.onrender.com` | Render dashboard or API key | 2 min |
+| Request indexing for the seven URLs | Search Console UI | 5 min |
+| Buy a domain and point it at the project | requires payment | 10 min |

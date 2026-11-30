@@ -20,6 +20,7 @@ npm test          # vitest (14 tests)
 npm run lint      # eslint; 0 errors expected
 npm run preview   # serve dist locally (does not emulate Vercel cleanUrls)
 node scripts/audit.mjs   # audit the deployed site against these contracts
+npm run roshan -- status # identity surface: routes, duplicates, profile, keys
 ```
 
 ## Architecture
@@ -127,6 +128,25 @@ one-off shell pipeline.
 - New section: see `design.md` §9. Keep the `SectionLabel n` sequence in page order.
 - New route: add it to `pageMeta()` **and** to the sitemap emitter, or it will not be indexed
   and will inherit the wrong canonical.
+
+## The operator CLI
+
+`tools/roshan.mjs` (aliased as `npm run roshan`) is the identity surface outside this codebase.
+It is dry-run by default; `--apply` changes things.
+
+| Command | What it does |
+|---|---|
+| `status` | route/canonical matrix, duplicate hosts, GitHub profile fields, which keys exist |
+| `redirects --apply` | writes a 301 `vercel.json` into each duplicate repo, or deploys a redirect to a repo-less project |
+| `profile --apply` | rewrites the profile README, points the profile `blog` and `bio` at the canonical site |
+| `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
+| `serp` | what the name queries return right now (Firecrawl search) |
+
+Duplicate hosts redirect with `statusCode: 301` and `source: "/(.*)"`, so paths survive. The
+`ravani-roshan-singh` project had Bot Protection set to *challenge*, which beat the redirect with
+a 429; `vercel firewall managed-rulesets update bot-protection --action off` plus
+`vercel firewall publish` fixed it. Pinned repositories have no public API — that one remains a
+manual click.
 
 ## Out of scope here
 

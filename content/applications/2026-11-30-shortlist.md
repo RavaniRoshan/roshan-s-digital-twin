@@ -10,21 +10,23 @@ several postings already show 100+ applicants within hours.
 ## Tier A — exact fit: agent infrastructure / LLM systems
 
 1. **Solvendo — AI Systems & Forward Deployed Engineering** · Bengaluru · On-site ·
-   Internship · Easy Apply · posted ~20h before capture.
+   Internship · Easy Apply · posted ~20h before capture. **Submitted 30 Nov** (LinkedIn
+   shows "Application submitted").
    https://www.linkedin.com/jobs/view/4495604834
 2. **AryaXAI — AI Agent Engineer Intern** (public listing via Lexsi Labs) ·
    Mumbai Metropolitan Region. Direct form (five long answers; answer bank is in
    `2026-11-agent-internships.md`):
    https://app.screenloop.com/careers/aryaxai/job_posts/8648
    Public listing: https://www.linkedin.com/jobs/view/4495337462
+   **Submitted 30 Nov (owner).**
 3. **Amund AI — Rust AI Engineer Internship** · Remote · **unpaid** · 3 months ·
    ~20 h/week. Builds agent test/release/monitoring tooling in Rust — the closest
    stack match on this list.
    https://unstop.com/internships/rust-ai-engineer-internship-amund-ai-1829641
-4. **Fox Corporation — Intern, Backend & Applied AI Engineering** · Bengaluru ·
-   On-site · Full-time. Posted under one hour before capture; responses managed off
-   LinkedIn, so read the JD for the application route.
-   https://www.linkedin.com/jobs/view/4496318854
+4. ~~**Fox Corporation — Intern, Backend & Applied AI Engineering**~~ · **CLOSED**
+   within an hour of posting ("No longer accepting applications"). Replacement:
+   Isomorph AI, item 7.
+   ~~https://www.linkedin.com/jobs/view/4496318854~~
 5. **Codemonk — Machine Learning Internship** · Bangalore · In-office.
    Transformers, LLM APIs, RAG pipelines.
    https://unstop.com/internships/machine-learning-internship-codemonk-1816258

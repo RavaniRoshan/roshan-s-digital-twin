@@ -17,7 +17,7 @@ Last consolidated: 30 November 2026.
 | Canonical site | https://roshan-s-digital-twin.vercel.app | this repo, deployed by Vercel from `main` |
 | Resume PDF | `/resume.pdf` (generated into `public/`) | `resume/` in this repo |
 | GitHub profile | github.com/RavaniRoshan (`RavaniRoshan/RavaniRoshan`) | separate repo, edited via API/`gh` |
-| Streak card | `RavaniRoshan/github-streak-card` fork | separate repo + hourly Action |
+| Streak card | `RavaniRoshan/RavaniRoshan` `assets/streak.svg` | profile repo + Vercel cron |
 | Case pages | `/s/<slug>` — six systems | `src/content/site.ts` |
 | Machine-readable twin | `/llms.txt`, `/llms-full.txt`, `/md/<slug>.md` | `llms.ts` build plugin |
 | Search Console | property, sitemap, inspections | `tools/gsc.mjs` |
@@ -87,6 +87,7 @@ npm test                  # vitest (15 tests)
 npm run lint              # eslint; 0 errors expected (24 warnings is normal)
 npm run preview           # serve dist locally (does not emulate Vercel cleanUrls)
 node scripts/audit.mjs    # audit the deployed site against the invariants
+vercel crons ls           # confirm the daily streak tick is registered
 
 npm run roshan -- status  # identity surface: routes, duplicates, profile, keys
 npm run gsc -- sites      # Search Console: properties, sitemap, inspection, IndexNow
@@ -106,7 +107,8 @@ src/lib/meta.ts       one description of every route's head (title, canonical, J
 src/components/Seo.tsx   client-side head writer; re-reads meta on navigation
 meta-pages.ts         build plugin: stamps dist/s/<slug>.html and dist/404.html
 llms.ts               build plugin: llms.txt, llms-full.txt, sitemap.xml, md/<slug>.md
-vercel.json           cleanUrls, trailingSlash:false — no SPA rewrites
+vercel.json           cleanUrls, trailingSlash:false · crons: daily /api/streak-tick
+api/streak-tick.js    queues the profile repo's streak workflow (Vercel cron)
 scripts/audit.mjs     the executable form of the invariants
 tools/roshan.mjs      the operator CLI (npm run roshan)
 tools/gsc.mjs         Search Console CLI (npm run gsc)
@@ -295,17 +297,33 @@ indexed" = known and queued. Watch `last crawl` becoming a date, then impression
 measured claims, policyctl, and links the site, resume, and email. `tools/roshan.mjs profile
 --apply` rewrites it; edit through that command or the API so the canonical facts stay aligned.
 
-**Streak card:** fork of `Orischenko/github-streak-card` at `RavaniRoshan/github-streak-card`.
-`.github/workflows/update-card.yml` runs hourly, computes current and longest streak from the
-GraphQL contribution calendar (private included via the `repo` scope) and commits
-`assets/streak.svg`. The profile embeds:
+**Streak card:** it now lives in this profile repo itself — `scripts/streak.mjs`,
+`assets/graffiti-template.svg`, and `assets/streak.svg`, embedded as
 
 ```
-https://raw.githubusercontent.com/RavaniRoshan/github-streak-card/main/assets/streak.svg
+https://raw.githubusercontent.com/RavaniRoshan/RavaniRoshan/main/assets/streak.svg
 ```
 
-Secret `PROFILE_STATS_TOKEN` (classic PAT, `repo` + `read:user`) holds the token. Do not commit
-a PAT.
+`scripts/streak.mjs` is dependency-free: one GraphQL query for the contribution calendar, then it
+substitutes `{{CURRENT}}`, `{{LONGEST}}` and their date ranges into the graffiti template. A
+current day with no contributions yet does not break the run. It needs `GH_TOKEN` with `repo` +
+`read:user` so private contributions count; the repo secret is `PROFILE_STATS_TOKEN`. Do not
+commit a PAT.
+
+**Why it is not the fork's workflow.** It started as a fork of
+`Orischenko/github-streak-card`, whose hourly `update-card.yml` never fired in the fork: zero
+`schedule` runs in the entire history, only manual `workflow_dispatch`, with
+`githubstatus.com` reporting all systems operational. The same probe in this profile repo — a
+`*/5` cron, Actions enabled, workflow `active` — produced **five expected fires and zero runs**,
+while `workflow_dispatch` succeeded every time. Conclusion: GitHub's cron trigger cannot be
+relied on for this account, so the schedule is not the load-bearing part.
+
+**The reliable trigger is Vercel.** `api/streak-tick.js` in the site repo queues
+`streak.yml@main` through the GitHub API; `vercel.json` registers `"0 6 * * *"` and Vercel sends
+`CRON_SECRET` as a bearer token. Verified end to end: 401 without the secret, 202 with it, a
+`workflow_dispatch` run seconds later. The hourly cron stays in `streak.yml` as a bonus if
+GitHub ever behaves; a duplicate run commits nothing, because the workflow only commits on a
+diff. Check the cron with `vercel crons ls`.
 
 **The number, verified from the API** (`contributionsCollection`, 2026-01-01 → 2026-11-30): current
 **97 days**, 26 Aug → 30 Nov; longest **97** (same run, so this is the record). 3,275 contributions,
@@ -416,6 +434,7 @@ URL coverage               5 of 7 "Discovered - currently not indexed"; 2 "unkno
 IndexNow                   7 URLs accepted (202) for Bing/Yandex/Naver/Seznam/Amazon
 Request Indexing quota     exhausted for the property on 30 Nov; retry the next day
 streak card                97 current / 97 longest (26 Aug→30 Nov); reads 101 on 4 Dec unaided
+streak trigger             Vercel cron 0 6 * * * → /api/streak-tick → workflow_dispatch (verified)
 refweir                     v0.6.0-beta confirmed; dead refweir.dev links fixed in README@3ee743f
 resume                     built and verified; served at /resume.pdf
 duplicates                 three Vercel hosts 301; Render suspended (503)
@@ -443,6 +462,10 @@ profile README             role, six systems, policyctl, site/resume/email, stre
 - **Never** write a key, token, or credential into this repo, a commit, or a chat message.
   Keys live in the environment: `DEV_TO_API_KEY`, `RENDER_API_KEY`, `CONTEXT_DEV_API_KEY`,
   `GOOGLE_CLOUD_QUOTA_PROJECT`, `GCLOUD_BIN`.
+- Two secrets exist twice on purpose and must stay in sync by hand: `PROFILE_STATS_TOKEN` (GitHub
+  secret in the profile repo, and Production env in the Vercel project so `/api/streak-tick` can
+  dispatch) and `CRON_SECRET` (Vercel only; Vercel sends it as the bearer token). A leaked PAT
+  reaches both the profile repo's commits and the cron endpoint's dispatch ability.
 - The ADC JSON and `~/.kimi-code/mcp.json` contain credentials. Do not print, copy, or commit
   them. Do not copy browser profiles or cookie stores; that approach fails and is the wrong
   way to handle credentials.

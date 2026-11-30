@@ -1,111 +1,199 @@
-# AGENTS.md
+# AGENTS.md — the identity surface
 
-Instructions for any agent working in this repository. `design.md` is the visual contract;
-this file is the engineering contract. Read both before changing anything.
+Single source of truth for every agent that touches this project. Read this file and
+`design.md` (the visual contract) before changing anything. Everything an agent needs to
+operate, verify, and maintain the whole system — the site, the resume, the CLIs, the GitHub
+surface, Search Console, and the published writing — is in this one file. Keep it that way:
+when you add a surface, add a section here in the same commit.
 
-## What this is
+Last consolidated: 30 November 2026.
 
-A single-page personal site for **Ravani Roshan**, a computer science undergraduate targeting
-AI-systems / agent-infrastructure internships (Ahmedabad → Bengaluru, graduating August 2027).
-It is a Vite + React 19 + TypeScript SPA, Tailwind v4, no backend, deployed on Vercel from
-`main`. Its job is to make one person legible in thirty seconds and to be the canonical page
-for his name.
+---
 
-## Commands
+## 0. The project, in one table
+
+| Surface | Lives at | Owned by |
+|---|---|---|
+| Canonical site | https://roshan-s-digital-twin.vercel.app | this repo, deployed by Vercel from `main` |
+| Resume PDF | `/resume.pdf` (generated into `public/`) | `resume/` in this repo |
+| GitHub profile | github.com/RavaniRoshan (`RavaniRoshan/RavaniRoshan`) | separate repo, edited via API/`gh` |
+| Streak card | `RavaniRoshan/github-streak-card` fork | separate repo + hourly Action |
+| Case pages | `/s/<slug>` — six systems | `src/content/site.ts` |
+| Machine-readable twin | `/llms.txt`, `/llms-full.txt`, `/md/<slug>.md` | `llms.ts` build plugin |
+| Search Console | property, sitemap, inspections | `tools/gsc.mjs` |
+| Published posts | dev.to `roshan_ravanisingh_41e23` | `content/posts/` + `tools/roshan.mjs` |
+| Duplicates | three Vercel hosts 301; Render suspended | Vercel/Render dashboards + `vercel.json` |
+| Research | `research/google-indexing-and-name-ranking.md` | this repo |
+
+The site is one page plus six case pages. Its job: make one person legible in thirty seconds
+and be the canonical page for his name. Every other surface exists to point at it.
+
+---
+
+## 1. Canonical facts — never let these drift
+
+| Field | Value |
+|---|---|
+| Name | Ravani Roshan (this order, everywhere) |
+| Role string | AI systems engineer — agent runtimes, LLM serving, reliability |
+| Location | Ahmedabad, Gujarat, India; targeting Bengaluru |
+| Graduation | August 2027 (Silver Oak University) |
+| Availability | AI systems / agent infrastructure internships |
+| Email | ravaniroshansingh@gmail.com |
+| Canonical origin | `https://roshan-s-digital-twin.vercel.app` |
+| GitHub | `github.com/RavaniRoshan` |
+| X | `x.com/RoshanAIs` |
+| LinkedIn | `linkedin.com/in/roshan-ravani-3a79882a3` |
+
+Same name order, same role string, same URL on every surface. Consistency is the mechanism;
+cleverness is not.
+
+### 1.1 Positioning — the voice every surface must use
+
+The owner is a **junior AI systems engineer: agent infrastructure and LLM systems**. Not an ML
+researcher, not a senior engineer, not a full-stack generalist. The one sentence a stranger
+should retain: *he builds the systems around models — runtimes, reliability, observability,
+serving, developer tools.*
+
+| | |
+|---|---|
+| Titles to target | AI Systems Engineer · Agent Infrastructure · Agentic AI · LLM Systems · AI Infrastructure · AI Developer Tools (all *Intern*) |
+| Titles also acceptable | Applied AI · Backend at an AI product · Software Engineer on AI platforms · Developer Tools · Full-Stack at an AI-first startup if the work is backend/systems |
+| Geography | Base Ahmedabad; **primary target Bengaluru**; remote acceptable |
+| Project order | refweir → niki-agent → openjck → backstop → mini-llm-engine → divya (second tier: policyctl, skillproof, veloce) |
+| Proof style | the problem solved, the architecture decision, the measured result with its frame, the link |
+
+Rules that follow from this and are not negotiable on any surface:
+
+- Describe projects as **engineering evidence**, never as products with users, revenue, or
+  production adoption.
+- No claim of years of professional experience, staff/senior scope, or research-scientist work.
+- Only list a technology the owner can defend in an interview. A stack bullet is a promise.
+- Evaluate an opportunity by its responsibilities, not its title — "LLM Platform" or "Developer
+  Tooling" internships are the same job as "Agentic AI".
+- Adjacent work (frontend-only, prompt-engineering-only, pure data-labelling) is a miss even
+  when it is AI-branded.
+- Keep resume, site, profile, dev.to, and package pages telling the same story in the same order.
+  When one changes, the others are now stale.
+
+---
+
+## 2. Commands
 
 ```bash
-npm run dev       # Vite dev server
-npm run build     # tsc -b && vite build; also stamps per-route HTML
-npm test          # vitest (14 tests)
-npm run lint      # eslint; 0 errors expected
-npm run preview   # serve dist locally (does not emulate Vercel cleanUrls)
-node scripts/audit.mjs   # audit the deployed site against these contracts
-npm run roshan -- status # identity surface: routes, duplicates, profile, keys
-npm run gsc -- sites     # Search Console: properties, sitemaps, inspection, IndexNow
+npm run dev               # Vite dev server
+npm run build             # tsc -b && vite build; stamps per-route HTML + sitemap + llms.txt
+npm test                  # vitest (15 tests)
+npm run lint              # eslint; 0 errors expected (24 warnings is normal)
+npm run preview           # serve dist locally (does not emulate Vercel cleanUrls)
+node scripts/audit.mjs    # audit the deployed site against the invariants
+
+npm run roshan -- status  # identity surface: routes, duplicates, profile, keys
+npm run gsc -- sites      # Search Console: properties, sitemap, inspection, IndexNow
+
+python3 resume/build_resume.py   # writes public/resume.pdf
+python3 resume/verify.py         # fails if the resume layout drifted
 ```
 
-## Architecture
+---
+
+## 3. The site: architecture
 
 ```
 index.html            boot screen (inline CSS/JS) + the shell React mounts into
-src/content/site.ts   the single content source: identity, six systems, now, notes, …
+src/content/site.ts   the single content source: identity, six systems, repos, now, notes
 src/lib/meta.ts       one description of every route's head (title, canonical, JSON-LD)
 src/components/Seo.tsx   client-side head writer; re-reads meta on navigation
 meta-pages.ts         build plugin: stamps dist/s/<slug>.html and dist/404.html
 llms.ts               build plugin: llms.txt, llms-full.txt, sitemap.xml, md/<slug>.md
 vercel.json           cleanUrls, trailingSlash:false — no SPA rewrites
+scripts/audit.mjs     the executable form of the invariants
+tools/roshan.mjs      the operator CLI (npm run roshan)
+tools/gsc.mjs         Search Console CLI (npm run gsc)
+skills/search-console/SKILL.md   operating note for the GSC CLI
+research/             the indexing research report
+resume/               frozen-layout PDF generator and verifier
 ```
 
-Routing is `/` and `/s/:slug` only. There is no SSR: the HTML body is always the same shell,
-and React renders into `#root`. The per-route files exist **for the head**, not the body.
+Routing is `/` and `/s/:slug` only. No SSR: the HTML body is always the same shell and React
+renders into `#root`. The per-route files exist **for the head**, not the body.
 
-## Invariants — breaking one of these is a bug
+---
+
+## 4. Invariants — breaking one is a bug
 
 1. **Canonical equals the route it is served from.** `pageMeta(path)` derives it from
-   `site.url + normalizePath(pathname)`. Never hardcode `${origin}/` again; that bug made
-   all six case files declare themselves duplicates of the homepage.
+   `site.url + normalizePath(pathname)`. Never hardcode `${origin}/`.
 2. **The sitemap lists only URLs that return 200.** Seven entries: `/` and six `/s/<slug>`.
-   Do not add `404`, and do not add `lastmod` from the build clock.
-3. **Every navigation is an anchor.** `IconGrid`, `Row` (`to=`), and `RackTable` all render
-   real links. A `button` with `onClick={() => navigate()}` is invisible to crawlers and
-   keyboard users. Do not reintroduce one.
-4. **Content lives in `src/content/site.ts`.** The page, the sitemap, the JSON-LD, and
-   `llms.txt` must not disagree. Add a field once, read it everywhere.
+   No `404`, no `lastmod` from the build clock.
+3. **Every navigation is an anchor.** `IconGrid`, `Row` (`to=`), and `RackTable` render real
+   links. A `button` with `onClick={() => navigate()}` is invisible to crawlers and keyboard
+   users.
+4. **Content lives in `src/content/site.ts`.** The page, sitemap, JSON-LD, `llms.txt`, and
+   `md/` twins must not disagree. Add a field once, read it everywhere.
 5. **No unverifiable claims.** No invented users, downloads, adoption, or benchmarks. Numbers
    carry their frame (measured on what, compared with what) or they are removed. Negative
-   results stay on the page — Divya's recurrent loop underperforming is deliberate.
+   results stay — Divya's recurrent loop underperforming is deliberate.
 6. **Contrast floor is 4.5:1** for every text node in both modes and all three accents.
-   `.o-1/.o-2/.o-3` are the only opacity steps, and `.o-3` is the floor.
+   `.o-1/.o-2/.o-3` are the only opacity steps; `.o-3` is the floor.
 7. **Motion respects `prefers-reduced-motion`.** The reduced state renders final content
    immediately; it never hides text behind an animation.
+8. **The boot screen is the only thing that paints before the bundle.** It stays inline in
+   `index.html`, its palette is a deliberate duplicate of `index.css`, and `__bootDone()` is
+   the only handoff. Update both palettes together.
 
-## Deploy and routing
+---
 
-Push to `main` → Vercel builds and deploys automatically.
+## 5. Deploy and routing
 
-- `cleanUrls: true` serves `/s/refweir` from `s/refweir.html`.
-- `trailingSlash: false` makes `/s/refweir/` redirect to the canonical form.
-- **Do not add a `rewrites` rule for `/s/:slug`.** It would shadow the static files or
-  resurrect the soft-404 (200 for unknown slugs). Unknown slugs are supposed to 404.
-- `404.html` is emitted from the same shell, so the branded fault page renders and returns
-  a real 404 with `noindex`.
+Push to `main` → Vercel builds and deploys automatically. `vercel.json` sets
+`cleanUrls: true` (`/s/refweir` serves `s/refweir.html`) and `trailingSlash: false`
+(`/s/refweir/` redirects). Unknown slugs 404; `404.html` is branded and `noindex`.
 
-## Gotchas
+Do **not** add a `rewrites` rule for `/s/:slug` — it would shadow the static files or
+resurrect the soft-404.
 
-- **`https://backinstop.vercel.app` is the real Backstop demo.** The spelling looks wrong and
-  is the deployed name. `backstop.vercel.app` is an unrelated Clerk template. Do not "fix" it.
-- **The boot screen must stay inline in `index.html`.** It is the only thing that paints
-  before the bundle. Its palette is a deliberate duplicate of `index.css`; update both.
-- **The Google Fonts stylesheet is intentionally non-blocking** (`media="print"` + swap). A
-  render-blocking font request blanks the boot screen on slow connections.
-- **`meta-pages.ts` runs in `closeBundle`**, after Vite has written `dist`. It reads
-  `dist/index.html` once and stamps every route from the pristine shell.
-- **React 19 leaves `<title>`/`<meta>` in the body when rendered to string.** We do not do
-  SSR, but if that changes, the head injection needs a hoist step.
-- **The GitHub heatmap is a picture, not a widget.** Its 365 cells are `aria-hidden` divs with a
-  native `title`; `sr-only` text carries the count. Rendering them as tooltip buttons gave every
-  cell an unnamed 10px button and cost seconds of main-thread time.
-- **`Row` is one interactive element.** When `onSelect` is set the whole row is the button; the
-  value slot renders a `<span>`. A second button inside it is invalid HTML and a 14px tap target.
-- **`Seo.tsx` removes and re-adds JSON-LD on every route change** (`data-seo-jsonld`) so the
+---
+
+## 6. Gotchas
+
+- `https://backinstop.vercel.app` is the real Backstop demo. The spelling is the deployed
+  name; `backstop.vercel.app` is an unrelated Clerk template. Do not "fix" it.
+- The Google Fonts stylesheet is intentionally non-blocking (`media="print"` + swap). A
+  blocking font request blanks the boot screen on slow connections.
+- `meta-pages.ts` runs in `closeBundle`, after Vite writes `dist`; it reads `dist/index.html`
+  once and stamps every route from the pristine shell.
+- React 19 leaves `<title>`/`<meta>` in the body when rendered to string. We do not SSR; if
+  that changes, the head injection needs a hoist step.
+- The GitHub heatmap is a picture: `aria-hidden` cells with native `title`, count in
+  `sr-only`. Rendering them as tooltip buttons cost seconds of main-thread time.
+- `Row` is one interactive element. A second button inside it is invalid HTML and a 14px tap
+  target.
+- `Seo.tsx` removes and re-adds JSON-LD on every route change (`data-seo-jsonld`) so the
   served graph is not duplicated after hydration.
-- **Tailwind v4**, no config file; tokens are in `src/index.css` under `@theme`/`:root`.
+- Tailwind v4: no config file; tokens live in `src/index.css` under `@theme`/`:root`.
+- The homepage JSON-LD is `ProfilePage → Person` plus `WebSite`. The audit requires a
+  `Person` type on every route; keep the nested Person.
+- `public/d3fcbfc1d3a229bff8bf4fb602a4f225.txt` is the IndexNow key. Do not rename or delete
+  it without updating `tools/gsc.mjs` (`indexnow` finds `public/<32 hex>.txt`).
 
-## Verifying a change
+---
+
+## 7. Verifying a change
 
 ```bash
-npm run build && npm test && npm run lint
-node scripts/audit.mjs   # exit 0 = no P1/P2; run it against production after a deploy
+npm run build && npm test && npm run lint   # build must exit 0, 15 tests, 0 lint errors
+node scripts/audit.mjs                      # exit 0 = no P1/P2/P3
 
-# live head + status matrix
+# live status matrix
 for p in / /s/refweir /s/niki-agent /s/openjck /s/backstop /s/mini-llm-engine /s/divya; do
   curl -s -o /dev/null -w "%{http_code} $p\n" "https://roshan-s-digital-twin.vercel.app$p"
 done
 curl -s https://roshan-s-digital-twin.vercel.app/s/refweir | grep -o 'rel="canonical"[^>]*'
-curl -s -o /dev/null -w '%{http_code}\n' https://roshan-s-digital-twin.vercel.app/s/nope   # expect 404
+curl -s -o /dev/null -w '%{http_code}\n' https://roshan-s-digital-twin.vercel.app/s/nope  # 404
 ```
 
-For rendered DOM (CSR), dump it headlessly rather than curling:
+For rendered DOM (CSR), dump it headlessly:
 
 ```bash
 ~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome \
@@ -113,65 +201,282 @@ For rendered DOM (CSR), dump it headlessly rather than curling:
   --dump-dom https://roshan-s-digital-twin.vercel.app/ > /tmp/dom.html
 ```
 
-Expect: `id="boot"` absent after load, six `href="/s/…"` anchors present, one `<h1>`.
+Expect: `id="boot"` absent after load, six `href="/s/…"` anchors, one `<h1>`.
 
-`scripts/audit.mjs` is the executable form of the invariants above: status codes, canonical
-equality, title/description uniqueness, Open Graph and Twitter completeness, JSON-LD shape,
-markdown twins, sitemap membership and 404 semantics. A new invariant belongs there, not in a
-one-off shell pipeline.
+`scripts/audit.mjs` asserts status codes, canonical equality, title/description uniqueness,
+OG/Twitter completeness, JSON-LD shape, markdown twins, sitemap membership, and 404
+semantics. A new invariant belongs there, not in a one-off shell pipeline.
 
-## Adding content
+---
 
-- New system: add to `site.systems` with `slug`, `codename`, `tagline`, `summary`, `problem`,
-  `approach[]`, `capabilities[]`, `proof` (claim / measured / reproduce / limit). The sitemap,
-  case page, JSON-LD, and `md/` twin follow automatically. Update `src/content/site.test.ts` if
-  the count assertion changes.
-- New section: see `design.md` §9. Keep the `SectionLabel n` sequence in page order.
-- New route: add it to `pageMeta()` **and** to the sitemap emitter, or it will not be indexed
-  and will inherit the wrong canonical.
+## 8. Adding content
 
-## The operator CLI
+- **New system:** add to `site.systems` with `slug`, `codename`, `tagline`, `summary`,
+  `problem`, `approach[]`, `capabilities[]`, `proof` (claim / measured / reproduce / limit).
+  The sitemap, case page, JSON-LD, and `md/` twin follow. Update `src/content/site.test.ts`
+  (it pins the count, currently six) and the copy that says "six systems".
+- **New section:** see `design.md` §9; keep the `SectionLabel n` sequence in page order.
+- **New route:** add it to `pageMeta()` **and** the sitemap emitter, or it will not be
+  indexed and will inherit the wrong canonical.
+- **New note:** `site.notes` entry, dated, one paragraph. Freshness is a real signal.
+- **New project outside the six:** add to `site.repos`; it appears in the repository list
+  and the `llms` twin but gets no case page. policyctl and SkillProof live there by design.
 
-`tools/roshan.mjs` (aliased as `npm run roshan`) is the identity surface outside this codebase.
-It is dry-run by default; `--apply` changes things. `serp` uses `CONTEXT_DEV_API_KEY` when
-present and falls back to the Firecrawl CLI.
+---
 
-| Command | What it does |
+## 9. Operator CLI — `tools/roshan.mjs`
+
+Dry-run by default; `--apply` changes things. Node 18+.
+
+| Command | Effect |
 |---|---|
 | `status` | route/canonical matrix, duplicate hosts, GitHub profile fields, which keys exist |
-| `redirects --apply` | writes a 301 `vercel.json` into each duplicate repo, or deploys a redirect to a repo-less project |
-| `profile --apply` | rewrites the profile README, points the profile `blog` and `bio` at the canonical site |
+| `redirects --apply` | writes a 301 `vercel.json` into duplicate repos, or deploys a redirect to a repo-less project |
+| `profile --apply` | rewrites the profile README, sets `blog` and `bio` to the canonical site |
 | `repos --apply` | points each repository's homepage at its case page |
-| `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
-| `serp` | what the name queries return right now (Context.dev if `CONTEXT_DEV_API_KEY` is set, else Firecrawl) |
+| `posts --apply` | publishes `content/posts/*.md` to dev.to with `canonical_url` (needs `DEV_TO_API_KEY`) |
+| `serp` | name-query SERP via Context.dev when `CONTEXT_DEV_API_KEY` is set, else Firecrawl |
 
-`tools/gsc.mjs` (`npm run gsc`) covers Search Console through the Webmasters, URL Inspection,
-and Site Verification APIs, using the application-default token that
-`gcloud auth application-default login` mints. `auth` is the only interactive step.
+`posts` retries 429 with backoff and supports `--only <substring>`. Keys are environment-only:
+`DEV_TO_API_KEY`, `RENDER_API_KEY`, `CONTEXT_DEV_API_KEY`. Never write them to a file or a
+commit.
 
-| Command | What it does |
+---
+
+## 10. Search Console CLI — `tools/gsc.mjs`
+
+Wraps the Webmasters, URL Inspection, and Site Verification APIs. `skills/search-console/SKILL.md`
+is the operating note.
+
+```bash
+npm run gsc -- auth                    # one-time OAuth consent (scopes: webmasters, siteverification)
+npm run gsc -- add                     # add the canonical origin as a property
+npm run gsc -- verify                  # mint meta token, patch index.html, verify after deploy
+npm run gsc -- sites
+npm run gsc -- sitemaps [--submit]
+npm run gsc -- inspect <url> [--open]  # --open prints the Request Indexing link
+npm run gsc -- analytics [--days 28]
+npm run gsc -- indexnow                # Bing/Yandex/Naver/Seznam/Amazon; creates the key on first run
+npm run gsc -- ui                      # sitemaps page + seven inspection links
+```
+
+**Auth setup.** `gcloud` lives at `~/google-cloud-sdk/bin/gcloud`; ADC at
+`~/.config/gcloud/application_default_credentials.json` (a credential — never print it).
+Quota project is `policyctl`; `gcloud services enable searchconsole.googleapis.com
+siteverification.googleapis.com --project policyctl` was required. The CLI sends
+`x-goog-user-project` from the ADC file; without it the APIs answer 403.
+
+**Property.** `https://roshan-s-digital-twin.vercel.app/`, URL-prefix, verified via the meta tag
+in `index.html` (stamped into every route by `meta-pages.ts`). Encoded id:
+`https%3A%2F%2Froshan-s-digital-twin.vercel.app%2F`.
+
+**What cannot be automated.** Request Indexing has no API — the UI button is the only path.
+There is a per-property daily quota (no published number); on 30 Nov 2026 it was already
+exhausted and the dialog said "try again tomorrow". Do not retry in a loop. The URL Inspection
+API is read-only and inspects the indexed version only (2,000/day/site).
+
+**Driving the UI when there is no API.** Kimi WebBridge is installed (daemon on
+`127.0.0.1:10086`, extension v2.0.37) and can click in the owner's real, signed-in Chrome —
+this is the sanctioned path for Request Indexing, and the only one. Open the tab, click one URL
+at a time, confirm the toast, stop at the first quota message. Never script a retry loop against
+it, and never copy a browser profile or cookie store as a workaround.
+
+**Reading verdicts.** "URL is unknown to Google" = never crawled. "Discovered – currently not
+indexed" = known and queued. Watch `last crawl` becoming a date, then impressions in
+`analytics`. `site:` is a sample, not a count.
+
+---
+
+## 11. The rest of the identity surface
+
+### 11.1 GitHub profile and the streak card
+
+`RavaniRoshan/RavaniRoshan` (the profile README). It states the role, the six systems with
+measured claims, policyctl, and links the site, resume, and email. `tools/roshan.mjs profile
+--apply` rewrites it; edit through that command or the API so the canonical facts stay aligned.
+
+**Streak card:** fork of `Orischenko/github-streak-card` at `RavaniRoshan/github-streak-card`.
+`.github/workflows/update-card.yml` runs hourly, computes current and longest streak from the
+GraphQL contribution calendar (private included via the `repo` scope) and commits
+`assets/streak.svg`. The profile embeds:
+
+```
+https://raw.githubusercontent.com/RavaniRoshan/github-streak-card/main/assets/streak.svg
+```
+
+Secret `PROFILE_STATS_TOKEN` (classic PAT, `repo` + `read:user`) holds the token. Do not commit
+a PAT. The card's own output on 30 Nov 2026 was **97 days, longest 97**: the run broke on
+25 Aug (0 contributions) after 6 green days; 19–24 Aug + 26 Aug–30 Nov would be 103 if that
+one day had counted. 222 of the last 366 days are active. If the number is ever challenged,
+the calendar is the evidence — do not hardcode a nicer one.
+
+Pins (`backstop, policyctl, refweir, skillproof, niki-agent, busfactor`) have no public API;
+changing them is a manual click.
+
+### 11.2 Repositories
+
+Six flagship repos point their `homepage` at their case page (`npm run roshan -- repos
+--apply`). Package pages (PyPI/npm `openjck`, npm `@policyctl/cli`, crates.io `veloce`) point
+at the site or their docs. GitHub, PyPI, and LinkedIn outbound links are `nofollow`; dev.to
+article-body links are followed. That asymmetry drives where writing gets published.
+
+### 11.3 dev.to
+
+Four posts published with canonical back-links to the case pages:
+
+```
+https://dev.to/roshan_ravanisingh_41e23/your-agent-loop-is-a-financial-instrument-17k7
+https://dev.to/roshan_ravanisingh_41e23/what-a-capability-lease-buys-you-when-the-client-is-an-agent-mcc
+https://dev.to/roshan_ravanisingh_41e23/what-869-kv-cache-utilisation-actually-means-35e5
+https://dev.to/roshan_ravanisingh_41e23/the-simpler-system-won-and-i-published-the-loss-124o
+```
+
+Drafts live in `content/posts/`. Publish with `DEV_TO_API_KEY=… npm run roshan -- posts
+--apply`; the key stays in the environment.
+
+### 11.4 Render
+
+`roshan-s-digital-twin.onrender.com` was a duplicate. Service id
+`srv-d73m8l75r7bs73cg9bc0` (`static_site`) is **suspended** (503 on `/` and `/s/refweir`) and
+its redirect routes are cleared. Render cannot redirect a domain root, which is why
+suspension was the answer. Resume with `POST /v1/services/<id>/resume` only if the domain ever
+moves. `RENDER_API_KEY` is environment-only.
+
+### 11.5 Vercel duplicates
+
+`roshans-portfolio-site`, `roshan-home-omega`, and `ravani-roshan-singh` each deploy a
+`vercel.json` with `statusCode: 301`, `source: "/(.*)"` → canonical origin, so paths survive.
+`ravani-roshan-singh` had Bot Protection set to *challenge*, which beat the redirect with 429;
+`vercel firewall managed-rulesets update bot-protection --action off` + `vercel firewall
+publish` fixed it. Do not delete these projects — the 301s are the consolidation signal.
+
+### 11.6 Domain
+
+No custom domain. The `.vercel.app` origin is canonical. If that ever changes, change one
+constant (`site.url`), add the old host → new host 301 in `vercel.json`, add the new property
+in Search Console, and submit its sitemap. Do not buy a domain without the owner's decision;
+cost is the reason it is still a subdomain.
+
+---
+
+## 12. The resume
+
+`resume/build_resume.py` reproduces the two hand-measured originals and swaps in current
+content. The design is frozen; only words move. `public/resume.pdf` is served at `/resume.pdf`.
+
+Geometry (do not change without re-measuring the originals): A4 595.276 × 841.890 pt; 45.6 pt
+margins; content width 504.08 pt; name Helvetica-Bold 15.5 at baseline 57.5; title Helvetica-Bold
+10 at 71.0; contact Helvetica 8.8 at 83.3; section head Helvetica-Bold 10 at 100.5; 0.8 pt rule;
+body Helvetica 9 / 11 leading; project head 9.2; bullet glyph 7 pt at x 45.6; next project 14 pt
+after the last bullet line. Base-14 Helvetica, no embedding.
+
+Content policy: one page, same structure, no new sections. Niki is split into the archived Go
+`niki` and the live Rust `niki-agent`; policyctl and SkillProof are TypeScript and were moved
+out of the projects for space (they remain on the site's repository list and the profile); the
+research entry says IEEE IC2E 2027 **target**, with netem-emulated RTTs; `mini-llm-engine`
+discloses nano-vLLM; Divya states its negative result. The inherited `(Mar 2026)` orphan is
+left alone.
+
+`verify.py` fails on page count, page size, margins, fonts, rule count, geometry, or same-line
+overlap. Run it after every content edit. The originals are the reference; do not redesign.
+
+---
+
+## 13. Research and the ranking plan
+
+`research/google-indexing-and-name-ranking.md` — five parallel sub-questions plus an
+adversarial verification pass, with every correction listed. `docs/seo-playbook.md` is the
+operating half: status table, weekly cadence, internship plan, performance numbers.
+
+What the evidence says, in five lines:
+
+1. Nothing technical blocks indexing: 200s, open robots, valid sitemap, correct canonicals.
+2. Client rendering is a latency tax (~8.7× in one 2022 log study), not a wall. Pre-rendering
+   the body is the next structural improvement if nothing is indexed in two weeks.
+3. Winning the name is entity work: same facts everywhere, independent mentions, followed
+   links from dev.to, and the site-diversity rule giving a personal site room.
+4. Request Indexing is the only accelerator, and it is UI-only and quota-limited.
+5. Do not buy links, directories, keyword-stuffed copy, or a second site for the same person.
+
+---
+
+## 14. Current state — 30 November 2026
+
+```
+build/test/lint            clean · 15 tests · 0 lint errors (24 warnings) · audit 0 P1/P2/P3
+GSC property               verified, siteOwner
+sitemap                    submitted, lastDownloaded 2026-11-30T03:34Z, 0 errors
+URL coverage               5 of 7 "Discovered - currently not indexed"; 2 "unknown"; last crawl never
+IndexNow                   7 URLs accepted (202) for Bing/Yandex/Naver/Seznam/Amazon
+Request Indexing quota     exhausted for the property on 30 Nov; retry the next day
+streak card                97 days current / 97 longest; break on 25 Aug
+resume                     built and verified; served at /resume.pdf
+duplicates                 three Vercel hosts 301; Render suspended (503)
+profile README             role, six systems, policyctl, site/resume/email, streak card
+```
+
+---
+
+## 15. Maintenance cadence
+
+| When | What |
 |---|---|
-| `auth` | OAuth consent for `webmasters` + `siteverification` |
-| `add` | add the canonical origin as a property |
-| `verify` | mint the meta token, patch `index.html`, verify after deploy |
-| `sitemaps [--submit]` | list or submit `sitemap.xml` |
-| `inspect <url> [--open]` | index verdict; `--open` prints the Request Indexing link |
-| `analytics` | top queries |
-| `indexnow` | submit all seven URLs to Bing/Yandex (creates the key file on first run) |
+| Every content change | `npm run build && npm test && npm run lint`, then `node scripts/audit.mjs` |
+| Every deploy | confirm the seven URLs return 200 and the canonical matches the route |
+| Weekly | `npm run gsc -- analytics`; one note on the site; one release note per bumped repo |
+| Weekly | `npm run roshan -- serp` to see whether the canonical site has entered the name query |
+| Monthly | Search Console Links report; check the sitemap's `lastDownloaded`; re-inspect 2–3 URLs |
+| When a project ships | repo homepage → case page; package page → case page; one dev.to post |
+| When a fact changes | update `site.ts` once; sitemap, JSON-LD, llms, and md twins follow |
 
-Request Indexing has no API — `inspect --open` prints the exact UI link so it is a paste, not
-a hunt. The CLI sends `x-goog-user-project` from the ADC file; without it the APIs answer 403.
-`skills/search-console/SKILL.md` is the operating note for this tool.
+---
 
-Duplicate hosts redirect with `statusCode: 301` and `source: "/(.*)"`, so paths survive. The
-`ravani-roshan-singh` project had Bot Protection set to *challenge*, which beat the redirect with
-a 429; `vercel firewall managed-rulesets update bot-protection --action off` plus
-`vercel firewall publish` fixed it. Pinned repositories have no public API — that one remains a
-manual click.
+## 16. Secrets, safety, and hard noes
 
-## Out of scope here
+- **Never** write a key, token, or credential into this repo, a commit, or a chat message.
+  Keys live in the environment: `DEV_TO_API_KEY`, `RENDER_API_KEY`, `CONTEXT_DEV_API_KEY`,
+  `GOOGLE_CLOUD_QUOTA_PROJECT`, `GCLOUD_BIN`.
+- The ADC JSON and `~/.kimi-code/mcp.json` contain credentials. Do not print, copy, or commit
+  them. Do not copy browser profiles or cookie stores; that approach fails and is the wrong
+  way to handle credentials.
+- Context.dev MCP is configured in `~/.kimi-code/mcp.json` (server `context`, URL
+  `https://mcp.context.dev/mcp`). It needs a client restart. The REST fallback is
+  `POST https://api.context.dev/v1/web/search` with a Bearer key.
+- No paid links, link exchanges, directory blasts, keyword-stuffed alt text, hidden text, or a
+  second site for the same person. Google names the first four as spam.
+- Do not invent users, revenue, downloads, adoption, venue acceptances, or benchmarks. If a
+  number has no frame, produce the frame or drop the number.
+- Do not position the owner as a senior engineer or ML researcher. He is an undergraduate
+  targeting internships (graduating August 2027).
 
-The off-site half of ranking — Search Console submission, duplicate deployments
-(`roshans-portfolio-site.vercel.app`, `roshan-s-digital-twin.onrender.com`), reciprocal profile
-links, and a custom domain — is tracked in `docs/seo-playbook.md`, not in code. Do not
-simulate it with hidden text, link schemes, or directory spam.
+---
+
+## 17. The manual queue (no API exists)
+
+| Task | Why manual | Reversible? |
+|---|---|---|
+| Request Indexing for the seven URLs | UI only; per-property daily quota | yes, daily |
+| Change GitHub pinned repositories | no public API | yes |
+| Edit LinkedIn headline / website field | no public API | yes |
+| Buy and attach a domain | costs money; owner's decision | yes |
+| Merge/close the Render service | only if the canonical host changes | yes |
+
+Everything else in this file is automatable with the commands above.
+
+---
+
+## 18. Known drift and open decisions
+
+- **refweir branding.** The repo README says "exist.io" with a `v0.4.0-enterprise` badge; the
+  site says v0.6.0-beta. Do not silently rewrite either — the owner must decide which is true.
+- **Streak number.** The card reports 97; the owner remembers "more than 101". The calendar
+  shows one zero day (25 Aug) that would make it 103 if counted. Evidence wins until the owner
+  says otherwise; do not hardcode a number.
+- **policyctl in the resume.** Excluded for space and because it is TypeScript. It is on the
+  site's repository list and the profile. Re-include only if the owner trades out another
+  project.
+- **Pre-rendering.** The highest-value structural SEO change, deliberately not done yet: it
+  changes the rendering model and the build (headless Chrome on Vercel). Revisit only if the
+  site is still unindexed after two weeks, and prototype it behind a non-fatal build step.
+- **Niki.** The archived `niki` repo is Go; the live `niki-agent` is Rust. Any surface that
+  says "Niki is Rust" must link `niki-agent`, not `niki`.

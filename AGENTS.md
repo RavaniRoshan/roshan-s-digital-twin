@@ -133,7 +133,8 @@ one-off shell pipeline.
 ## The operator CLI
 
 `tools/roshan.mjs` (aliased as `npm run roshan`) is the identity surface outside this codebase.
-It is dry-run by default; `--apply` changes things.
+It is dry-run by default; `--apply` changes things. `serp` uses `CONTEXT_DEV_API_KEY` when
+present and falls back to the Firecrawl CLI.
 
 | Command | What it does |
 |---|---|
@@ -142,7 +143,7 @@ It is dry-run by default; `--apply` changes things.
 | `profile --apply` | rewrites the profile README, points the profile `blog` and `bio` at the canonical site |
 | `repos --apply` | points each repository's homepage at its case page |
 | `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
-| `serp` | what the name queries return right now (Firecrawl search) |
+| `serp` | what the name queries return right now (Context.dev if `CONTEXT_DEV_API_KEY` is set, else Firecrawl) |
 
 `tools/gsc.mjs` (`npm run gsc`) covers Search Console through the Webmasters, URL Inspection,
 and Site Verification APIs, using the application-default token that

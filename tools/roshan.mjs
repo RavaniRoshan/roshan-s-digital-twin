@@ -442,13 +442,35 @@ async function posts() {
 
 /* ------------------------------------------------------------------- serp */
 
+async function contextSearch(query) {
+  const key = process.env.CONTEXT_DEV_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://api.context.dev/v1/web/search", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ query, numResults: 8 }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.results ?? []).map((r) => r.url);
+  } catch {
+    return null;
+  }
+}
+
 async function serp() {
   const queries = ['"Roshan Ravani"', '"Ravani Roshan" AI engineer', "Roshan Ravani AI systems engineer"];
   for (const q of queries) {
     console.log(`\n== ${q}`);
+    const viaContext = await contextSearch(q);
+    if (viaContext) {
+      for (const url of viaContext.slice(0, 8)) console.log(`  ${url}`);
+      continue;
+    }
     const res = spawnSync("firecrawl", ["search", q, "--limit", "8"], { encoding: "utf8" });
     if (res.status !== 0) {
-      console.log("  firecrawl unavailable");
+      console.log("  no search provider (set CONTEXT_DEV_API_KEY or install firecrawl)");
       continue;
     }
     const out = res.stdout;

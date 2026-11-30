@@ -45,8 +45,8 @@ sitemap.xml submitted                    → accepted, lastDownloaded: never at 
 
 ## 1. How a new site gets indexed
 
-**The pipeline.** Crawl → render → index. Googlebot queues every HTTP 200 page for rendering
-unless blocked, and the *rendered* HTML is what gets indexed.
+**The pipeline.** Crawl → render → index. Googlebot sends every HTTP 200 page to a rendering
+queue unless blocked, and the *rendered* HTML is what gets indexed.
 (sources: https://developers.google.com/search/docs/fundamentals/how-search-works,
 https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
 
@@ -56,20 +56,26 @@ Console, verification, and sitemaps are not on that list.
 
 **Realistic timing.** Search Console's own copy: "a week or so" to start crawling a new site,
 and "indexing is never instant, even when you submit a crawl request directly".
-(source: https://support.google.com/webmasters/answer/7440203) A first-hand recap of Search
+(source: https://support.google.com/webmasters/answer/7440203) An attendee recap of Search
 Central Live Barcelona (2 Oct 2026) reports internal ranges of ~20 h for discovery, ~24 h for
-sitemap processing, and ~1.5 h end-to-end — but "typical" is undefined and the slides were not
-published, so treat those as order-of-magnitude, not promises.
+sitemap processing, and ~1.5 h from fetch to indexed — but "typical" is undefined, the slides
+were not published, and the recap is second-hand, so treat those as order-of-magnitude at
+best. The "1.5 h" figure does not include discovery, which the same table puts at ~20 h.
 (sources: https://weareroast.com/news/google-search-central-live-deep-dive-barcelona-day-3-recap/,
 https://www.searchenginejournal.com/google-crawling-indexing-recovery-timing-ranges/591829/)
 
-**What "unknown to Google" means.** The URL has never been crawled. It is not a quality
-rejection and not a canonical problem. The status to watch is when `last crawl` becomes a date.
+**What "unknown to Google" means.** The URL has never been crawled. It is not necessarily a
+quality or canonical problem. "Discovered – currently not indexed" is commonly crawl
+prioritisation rather than evidence of a render failure; Google says these statuses are common
+and "don't necessarily indicate an issue". The status to watch is when `last crawl` becomes a
+date.
 
 **What Request Indexing does.** It puts the URL in the indexing queue after a live check. Google
 documents a daily per-property limit (no number published), says it typically takes "a day or
-so" but can take weeks, and says re-requesting the same URL does not speed it up.
-(source: https://support.google.com/webmasters/answer/9012289)
+so" but can take weeks, and says re-requesting the same URL does not speed it up. There is no
+documented public API for this button; the only bulk path Google names is a sitemap.
+(sources: https://support.google.com/webmasters/answer/9012289,
+https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
 
 **Duplicate hosts are a discovery problem too.** The canonical host is one of four indexed
 surfaces for this name. Until the old hosts are crawled again and consolidated, Google may
@@ -89,8 +95,9 @@ JavaScript".
 
 The measured penalty is latency, not invisibility. Onely's server-log experiment (Nov 2022) on
 two parallel seven-page chains found Google took 313 hours to reach the last JS-only page versus
-36 hours for the HTML equivalent (~8.7×). Single vendor, older data, but the mechanism it shows
-— a render queue — is echoed by Google's own "hours in the queue".
+36 hours for the HTML equivalent (~8.7×). Single vendor, one experiment, four years old, and the
+article itself now carries a "not a universal benchmark" disclaimer — but the mechanism it
+shows, a render queue, is echoed by Google's own "hours in the queue".
 (source: https://www.onely.com/blog/google-needs-9x-more-time-to-crawl-js-than-html/)
 
 Failure modes that matter for this site:
@@ -123,24 +130,29 @@ deletion, and panel facts are drawn from consensus across sources.
 https://support.google.com/knowledgepanel/answer/7534842)
 
 **Site diversity gives a personal site room.** "We generally won't show more than two web page
-listings from the same site in our top results." LinkedIn cannot occupy the whole page even
+listings from the same site in our top results" — with the documented exception that Google may
+show more when it judges them especially relevant. LinkedIn cannot occupy the whole page even
 when it is strong.
 (source: https://developers.google.com/search/docs/appearance/ranking-systems-guide)
 
 **Structured data helps entity clarity, not rich results.** `ProfilePage` is a supported type;
-its documented valid use includes an "About Me" page, it requires `mainEntity` as a `Person`,
-and the useful `Person` properties are `name`, `alternateName`, `description`, `image`, and
-`sameAs`. There is no standalone Person or portfolio rich result.
+its documented valid use includes an "About Me" page, its `mainEntity` is the person or
+organization the page is about (Person by default), and the useful `Person` properties are
+`name`, `alternateName`, `description`, `image`, and `sameAs`. There is no standalone Person or
+portfolio rich result.
 (source: https://developers.google.com/search/docs/appearance/structured-data/profile-page)
 
-**`rel=me` is not a Google signal.** No Search Central document references it; it is consumed
-by IndieAuth and Mastodon-style verification. Keep it if it costs nothing, but do not count it.
-(source: https://indieweb.org/rel-me)
+**`rel=me` is not a Google link signal.** Google's outbound-link documentation enumerates
+exactly three attributes it recognises — `rel="sponsored"`, `rel="ugc"`, `rel="nofollow"` — and
+`me` is not among them. Keep it if it costs nothing (IndieAuth and Mastodon use it), but it is
+not a Google signal.
+(source: https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links)
 
 **Search profiles (2026) do not change ranking.** Google launched claimable people profiles in
 June 2026, but states plainly: "Creation of a Search profile doesn't directly affect your
-content's ranking on Google Search." It also admits the common-name problem: the profile may
-not show "because there are many others competing for that query."
+content's ranking on Google Search." A profile is generated only for people who already have a
+knowledge panel, and Google admits the common-name problem: the profile may not show "because
+there are many others competing for that query."
 (source: https://support.google.com/websearch/answer/16904498)
 
 **Are backlinks required?** No documented threshold exists, but links are a documented core
@@ -160,9 +172,11 @@ documented channel by which nofollow mentions still help.
 
 ## 4. On-page factors that matter for a student portfolio
 
-- **Titles.** No character limit; truncation is by pixels (~600 px). Measured top-10 titles
-  average 42.2 characters; staying under ~46 is a reasonable target. Avoid "Home"/"Profile".
-  Google may choose the H1 or `og:title` instead, so keep them aligned.
+- **Titles.** Google documents no character limit; display length is measured in pixels and
+  truncated to the device width. A 2025 study of 10,000 top-10 titles found a 42.2-character
+  average at positions 1–10 and recommended staying near 46; that is a positional correlation,
+  not a target. Avoid "Home"/"Profile". Google may choose the H1 or `og:title` instead, so keep
+  them aligned.
   (sources: https://developers.google.com/search/docs/appearance/title-link,
   https://searchengineland.com/title-tag-length-388468)
 - **Headings.** Semantic order is not a ranking factor; structure is what Google's 2026 AI
@@ -183,9 +197,13 @@ documented channel by which nofollow mentions still help.
 - **Mobile-first.** Only the mobile render is indexed. Content behind a click or swipe may not
   load; missing alt text and mismatched headings are enumerated defects.
   (source: https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing)
-- **Core Web Vitals.** Thresholds are LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75. Google calls
-  the ranking weight real but weak and says chasing a perfect score is usually not worth it.
-  (source: https://developers.google.com/search/docs/appearance/page-experience)
+- **Core Web Vitals.** Thresholds are LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75 (the p75
+  definition is web.dev's; Google's CWV doc states the thresholds). Google says there is "no
+  single page experience signal" and that it will show the most relevant content "even if the
+  page experience is sub-par" — one of many signals, not decisive.
+  (sources: https://developers.google.com/search/docs/appearance/core-web-vitals,
+  https://web.dev/articles/vitals,
+  https://developers.google.com/search/docs/appearance/page-experience)
 - **AI search changes the click, not the ranking.** Ahrefs measured 34.5% lower average CTR
   with AI Overviews present, revised to −58% at position 1. Vendor correlation, but it argues
   for owning the answer surface (llms.txt, clear headings, quotable claims), which this site
@@ -200,7 +218,8 @@ documented channel by which nofollow mentions still help.
 | dev.to article body | followed (`noopener noreferrer`) | the one free channel that can pass link equity |
 | GitHub profile / repo links | `nofollow` | discovery and entity corroboration |
 | PyPI / npm / crates.io | `nofollow` | name on a high-trust domain; no equity |
-| Stack Overflow, Hacker News | `nofollow` | visibility and citations, not authority |
+| Stack Overflow comments, Hacker News comments | `nofollow` / `nofollow ugc` | visibility and citations, not authority |
+| Hacker News story URLs | followed | a submitted link can pass equity |
 | LinkedIn, X | `nofollow` | entity corroboration |
 | Low-quality directories, signature links, paid guest anchors | — | named spam violations |
 
@@ -230,7 +249,7 @@ those produce the followed links that profiles cannot.
 | Sitemap health | `sitemaps.list` | `lastDownloaded`, `errors`, `isPending`; `contents[].indexed` is deprecated |
 | Index status per URL | `urlInspection.index.inspect` | read-only, indexed version only; 2,000/day/site |
 | Search analytics | `searchAnalytics.query` | 25,000 rows/request, page with `startRow` |
-| Bing/Yandex/Naver/Seznam | IndexNow | key file + POST; Google does not participate |
+| Bing/Yandex/Naver/Seznam/Amazon/Yep | IndexNow | key file + POST; Google is not a participant |
 | **Request Indexing** | **none** | UI only; daily limit undocumented |
 | Live URL test / rendered screenshot | none | UI only |
 | Page indexing report counts | none | UI only |
@@ -239,10 +258,13 @@ those produce the followed links that profiles cannot.
 https://developers.google.com/webmaster-tools/limits,
 https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
 
-Dead ends: the sitemap ping endpoint returns 404 since 2023 (`changefreq`/`priority` are
-ignored), and the Indexing API is only for `JobPosting` and `BroadcastEvent`, 200 publishes/day.
+Dead ends: Google's sitemap ping endpoint was announced dead in June 2023 and stopped working
+about six months later (`changefreq`/`priority` are ignored entirely), and the Indexing API is
+only for `JobPosting` and `BroadcastEvent`, with a default of 200 publishes/day/project
+(raisable by request).
 (sources: https://developers.google.com/search/blog/2023/06/sitemaps-lastmod-ping,
-https://developers.google.com/search/apis/indexing-api/v3/using-api)
+https://developers.google.com/search/apis/indexing-api/v3/using-api,
+https://developers.google.com/search/apis/indexing-api/v3/quota-pricing)
 
 ---
 
@@ -285,6 +307,28 @@ https://developers.google.com/search/apis/indexing-api/v3/using-api)
 
 ---
 
+## 9. Verification notes
+
+A separate adversarial pass re-fetched the cited pages. Corrections folded into the text above:
+
+- `ProfilePage.mainEntity` is Person **or** Organization (Person is the default), not a Person
+  requirement.
+- Hacker News story links are followed; only comment links are `nofollow`.
+- The "~600 px" title figure was not in the cited study and has been removed.
+- The CWV thresholds live on Google's Core Web Vitals page; the p75 definition is web.dev's, and
+  Google does not call the signal "weak" — it says relevance can outrank sub-par page
+  experience.
+- "Claimed profiles can trigger a knowledge panel" was backwards: an existing panel is a
+  precondition for a Search profile.
+- The Barcelona timings are an attendee recap of an unpublished deck; "1.5 h" is fetch-to-indexed,
+  not publish-to-indexed.
+- The sitemap ping endpoint died ~December 2023, not "in 2023".
+- The Indexing API quota is 200/day by default and raisable, on the quota page rather than the
+  usage page.
+- `rel=me` is excluded by enumeration in Google's outbound-link doc, not merely absent from it.
+
+---
+
 ## Sources
 
 Google documentation
@@ -303,6 +347,9 @@ Google documentation
 - https://developers.google.com/search/docs/appearance/title-link
 - https://developers.google.com/search/docs/appearance/structured-data/profile-page
 - https://developers.google.com/search/docs/appearance/page-experience
+- https://developers.google.com/search/docs/appearance/core-web-vitals
+- https://web.dev/articles/vitals
+- https://developers.google.com/search/apis/indexing-api/v3/quota-pricing
 - https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
 - https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - https://developers.google.com/search/docs/essentials/spam-policies

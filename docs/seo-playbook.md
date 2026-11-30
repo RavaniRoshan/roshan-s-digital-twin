@@ -11,8 +11,9 @@ Status as of **29 November 2026**.
 | Six case pages crawlable from the homepage | done (code) |
 | `now` strip, named university, negative result on the page | done (code) |
 | Sitemap without build-clock `lastmod`; unknown slugs 404 | done (code) |
-| Search Console verification | done (meta tag present) |
-| Sitemap submission | done via `npm run gsc -- sitemaps --submit` (once OAuth is approved) |
+| Search Console verification | done — property added and verified through the API (`siteOwner`) |
+| Sitemap submission | done — submitted 30 Nov; `lastDownloaded` fills on the next crawl |
+| IndexNow (Bing/Yandex/Seznam/Naver) | done — `npm run gsc -- indexnow` |
 | URL Inspection + Request Indexing | `npm run gsc -- inspect <url> --open`; the last click is Google's UI |
 | Duplicate deployments retired | done — three Vercel hosts 301; Render service suspended |
 | GitHub profile README + pinned systems | README and links done; pins are web-only |
@@ -295,8 +296,6 @@ Still manual, because no CLI or key on this machine can do it:
 
 | Action | Why it is manual | Time |
 |---|---|---|
-| Add `DEV_TO_API_KEY`, run `npm run roshan -- posts --apply` | dev.to keys are generated in account settings | 3 min |
 | Pin `openjck`, `mini-llm-engine`, `divya` on the GitHub profile | pinned items have no public API | 1 min |
-| Retire `roshan-s-digital-twin.onrender.com` | Render dashboard or API key | 2 min |
-| Request indexing for the seven URLs | Search Console UI | 5 min |
+| Request indexing for the seven URLs | Search Console UI; `npm run gsc -- inspect <url> --open` builds the link | 5 min |
 | Buy a domain and point it at the project | requires payment | 10 min |

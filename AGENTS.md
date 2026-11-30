@@ -21,6 +21,7 @@ npm run lint      # eslint; 0 errors expected
 npm run preview   # serve dist locally (does not emulate Vercel cleanUrls)
 node scripts/audit.mjs   # audit the deployed site against these contracts
 npm run roshan -- status # identity surface: routes, duplicates, profile, keys
+npm run gsc -- sites     # Search Console: properties, sitemaps, inspection, IndexNow
 ```
 
 ## Architecture
@@ -143,10 +144,23 @@ It is dry-run by default; `--apply` changes things.
 | `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
 | `serp` | what the name queries return right now (Firecrawl search) |
 
-`tools/gsc.mjs` (`npm run gsc`) covers Search Console through the Webmasters and URL Inspection
-APIs, using the application-default token that `gcloud auth application-default login` mints with
-the `webmasters` scope. `auth` is the only interactive step. Request Indexing has no API — `inspect
---open` prints the exact UI link so it is a paste, not a hunt.
+`tools/gsc.mjs` (`npm run gsc`) covers Search Console through the Webmasters, URL Inspection,
+and Site Verification APIs, using the application-default token that
+`gcloud auth application-default login` mints. `auth` is the only interactive step.
+
+| Command | What it does |
+|---|---|
+| `auth` | OAuth consent for `webmasters` + `siteverification` |
+| `add` | add the canonical origin as a property |
+| `verify` | mint the meta token, patch `index.html`, verify after deploy |
+| `sitemaps [--submit]` | list or submit `sitemap.xml` |
+| `inspect <url> [--open]` | index verdict; `--open` prints the Request Indexing link |
+| `analytics` | top queries |
+| `indexnow` | submit all seven URLs to Bing/Yandex (creates the key file on first run) |
+
+Request Indexing has no API — `inspect --open` prints the exact UI link so it is a paste, not
+a hunt. The CLI sends `x-goog-user-project` from the ADC file; without it the APIs answer 403.
+`skills/search-console/SKILL.md` is the operating note for this tool.
 
 Duplicate hosts redirect with `statusCode: 301` and `source: "/(.*)"`, so paths survive. The
 `ravani-roshan-singh` project had Bot Protection set to *challenge*, which beat the redirect with

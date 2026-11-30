@@ -21,7 +21,8 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -203,7 +204,7 @@ async function sitemaps() {
 async function inspect() {
   const url = process.argv[3];
   if (!url || url.startsWith("--")) throw new Error("usage: gsc inspect <url> [--open]");
-  const data = await api("/v1/urlInspection/index:inspect", {
+  const data = await api("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
     method: "POST",
     body: { inspectionUrl: url, siteUrl: SITE, languageCode: "en" },
   });
@@ -244,6 +245,36 @@ async function analytics() {
   }
 }
 
+/**
+ * IndexNow tells Bing, Yandex, Seznam, and Naver a URL changed. Google does not
+ * participate; this is the only way to get a fresh URL in front of Bing without
+ * waiting for a crawl. The key file is the proof of ownership.
+ */
+async function indexnow() {
+  const dir = join(process.cwd(), "public");
+  const keyFile = readdirSync(dir).find((f) => /^[a-f0-9]{32}\.txt$/.test(f));
+  if (!keyFile) {
+    const key = randomBytes(16).toString("hex");
+    writeFileSync(join(dir, `${key}.txt`), key);
+    console.log(`created public/${key}.txt — commit, deploy, then run this again`);
+    return;
+  }
+  const key = keyFile.replace(/\.txt$/, "");
+  const urls = ROUTES.map((r) => SITE.replace(/\/$/, "") + r);
+  const res = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      host: new URL(SITE).host,
+      key,
+      keyLocation: `${SITE}${key}.txt`,
+      urlList: urls,
+    }),
+  });
+  console.log(`submitted ${urls.length} urls to IndexNow → ${res.status} ${res.statusText}`);
+  if (!res.ok) console.log(await res.text());
+}
+
 function ui() {
   console.log(`sitemaps   https://search.google.com/search-console/sitemaps?resource_id=${SITE_URL}`);
   for (const route of ROUTES) {
@@ -252,7 +283,7 @@ function ui() {
   }
 }
 
-const commands = { auth, add, verify, sites, sitemaps, inspect, analytics, ui };
+const commands = { auth, add, verify, sites, sitemaps, inspect, analytics, indexnow, ui };
 const command = process.argv[2];
 const handler = commands[command];
 
@@ -266,6 +297,7 @@ if (!handler) {
   sitemaps [--submit]    list sitemaps, or submit ${SITE}sitemap.xml
   inspect <url> [--open] URL Inspection verdict; --open prints Request Indexing link
   analytics [--days 28]  top queries by clicks
+  indexnow               submit all seven URLs to Bing/Yandex (creates the key file once)
   ui                     the sitemaps page and seven inspection links`);
   process.exit(command ? 1 : 0);
 }

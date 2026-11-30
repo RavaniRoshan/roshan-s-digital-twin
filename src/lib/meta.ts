@@ -51,7 +51,6 @@ export function normalizePath(pathname: string): string {
 function personJsonLd(): Record<string, unknown> {
   const p = site.identity;
   return {
-    "@context": "https://schema.org",
     "@type": "Person",
     "@id": `${ORIGIN}/#person`,
     name: p.name,
@@ -105,7 +104,23 @@ export function pageMeta(pathname: string): PageMeta {
       canonical: `${ORIGIN}/`,
       ogType: "profile",
       image,
-      jsonLd: [personJsonLd()],
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          "@id": `${ORIGIN}/#profile`,
+          url: `${ORIGIN}/`,
+          mainEntity: personJsonLd(),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": `${ORIGIN}/#website`,
+          name: site.identity.name,
+          url: `${ORIGIN}/`,
+          author: { "@id": `${ORIGIN}/#person` },
+        },
+      ],
     };
   }
 

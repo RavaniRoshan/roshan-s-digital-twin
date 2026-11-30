@@ -73,10 +73,10 @@
       bundle — hence the small mirror of the palette below. Both copies resolve
       the same stored theme and accent, so the hand-off is seamless.
 
-      Motion budget: two elements (an aperture and a breathing monogram) plus a
-      status line that cycles over 3.9s. Moderate speed, not decoration: the
-      line names what a runtime is actually doing. Fades in at 260ms, so a warm
-      cache never sees it at all.
+      Motion budget: three elements (a dashed orbit, a sweeping arc, a breathing
+      monogram) plus a one-pixel scan bar and a status line that cycles over
+      3.9s. Moderate speed, not decoration: the line names what a runtime is
+      actually doing. Fades in at 260ms, so a warm cache never sees it at all.
     -->
     <style>
       :root {
@@ -131,7 +131,7 @@
       }
       #boot.is-done {
         opacity: 0;
-        transform: translateY(-4px);
+        transform: scale(1.02) translateY(-4px);
       }
 
       .boot__mark {
@@ -141,13 +141,22 @@
         display: grid;
         place-items: center;
       }
-      .boot__ring {
+      .boot__orbit {
         position: absolute;
         inset: 0;
         border-radius: 50%;
         border: 1px dashed var(--boot-accent);
-        opacity: 0.32;
-        animation: boot-spin 7s linear infinite;
+        opacity: 0.28;
+        animation: boot-spin 12s linear infinite;
+      }
+      .boot__arc {
+        position: absolute;
+        inset: 13px;
+        border-radius: 50%;
+        border: 1.5px solid transparent;
+        border-top-color: var(--boot-accent);
+        border-right-color: color-mix(in srgb, var(--boot-accent) 34%, transparent);
+        animation: boot-spin 1.7s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
       }
       .boot__mono {
         font-family: ui-monospace, "IBM Plex Mono", SFMono-Regular, Menlo, monospace;
@@ -217,6 +226,31 @@
         }
       }
 
+      .boot__bar {
+        position: relative;
+        width: min(52vw, 200px);
+        height: 1px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--boot-accent) 14%, transparent);
+      }
+      .boot__bar::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 38%;
+        background: var(--boot-accent);
+        opacity: 0.5;
+        animation: boot-sweep 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      @keyframes boot-sweep {
+        0% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(330%);
+        }
+      }
+
       .boot__sr {
         position: absolute;
         width: 1px;
@@ -247,9 +281,14 @@
         #boot {
           transition: none;
         }
-        .boot__ring {
+        .boot__orbit,
+        .boot__arc {
           animation: none;
           opacity: 0.32;
+        }
+        .boot__bar::after {
+          animation: none;
+          opacity: 0;
         }
         .boot__mono {
           animation: none;
@@ -269,12 +308,14 @@
   <body>
     <div id="boot" role="status" aria-live="polite">
       <div class="boot__mark" aria-hidden="true">
-        <span class="boot__ring"></span>
+        <span class="boot__orbit"></span>
+        <span class="boot__arc"></span>
         <span class="boot__mono">RR</span>
       </div>
       <p class="boot__line" aria-hidden="true">
         <span>allocating context</span><span>mounting tools</span><span>arming policy</span>
       </p>
+      <span class="boot__bar" aria-hidden="true"></span>
       <span class="boot__sr">Loading</span>
     </div>
     <noscript>

@@ -26,8 +26,10 @@ describe("page metadata", () => {
     expect(meta.canonical).toBeUndefined();
   });
 
-  it("emits a Person graph for the index and a code graph for a system", () => {
-    expect(pageMeta("/").jsonLd[0]["@type"]).toBe("Person");
+  it("emits a ProfilePage whose main entity is the Person, and a code graph for a system", () => {
+    const home = pageMeta("/").jsonLd;
+    expect(home[0]["@type"]).toBe("ProfilePage");
+    expect(home[0].mainEntity["@type"]).toBe("Person");
     const system = pageMeta("/s/refweir").jsonLd;
     expect(system[0]["@type"]).toBe("SoftwareSourceCode");
     expect(system[0].codeRepository).toMatch(/github\.com\/RavaniRoshan\//);

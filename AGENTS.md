@@ -139,6 +139,7 @@ It is dry-run by default; `--apply` changes things.
 | `status` | route/canonical matrix, duplicate hosts, GitHub profile fields, which keys exist |
 | `redirects --apply` | writes a 301 `vercel.json` into each duplicate repo, or deploys a redirect to a repo-less project |
 | `profile --apply` | rewrites the profile README, points the profile `blog` and `bio` at the canonical site |
+| `repos --apply` | points each repository's homepage at its case page |
 | `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
 | `serp` | what the name queries return right now (Firecrawl search) |
 

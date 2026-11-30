@@ -357,6 +357,26 @@ function profile() {
   );
 }
 
+/* ------------------------------------------------------------------ repos */
+
+function repos() {
+  for (const s of SYSTEMS) {
+    console.log(`${s.repo}  →  ${CANONICAL}/s/${s.repo}`);
+  }
+  if (!arg("--apply")) {
+    console.log("\ndry run. pass --apply to point each repository's homepage at its case page.");
+    return;
+  }
+  for (const s of SYSTEMS) {
+    const res = run(
+      "gh",
+      ["api", "--method", "PATCH", `repos/${USER}/${s.repo}`, "-f", `homepage=${CANONICAL}/s/${s.repo}`],
+      { allowFail: true },
+    );
+    console.log(`${s.repo}: ${res.status === 0 ? "homepage set" : "failed"}`);
+  }
+}
+
 /* ------------------------------------------------------------------ posts */
 
 function posts() {
@@ -439,7 +459,7 @@ async function serp() {
 
 /* ------------------------------------------------------------------- main */
 
-const commands = { status, redirects, profile, posts, serp };
+const commands = { status, redirects, profile, repos, posts, serp };
 const command = process.argv[2];
 const handler = commands[command];
 
@@ -448,6 +468,7 @@ if (!handler) {
   status                 routes, canonicals, duplicates, profile, keys
   redirects [--apply]    write a 301 into each duplicate deployment
   profile  [--apply]     rewrite the profile README, pin the six systems
+  repos    [--apply]     point each repo's homepage at its case page
   posts    [--apply]     list or publish dev.to drafts from content/posts
   serp                   what the name search returns right now`);
   process.exit(command ? 1 : 0);

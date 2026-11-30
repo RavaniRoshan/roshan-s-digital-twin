@@ -305,10 +305,16 @@ https://raw.githubusercontent.com/RavaniRoshan/github-streak-card/main/assets/st
 ```
 
 Secret `PROFILE_STATS_TOKEN` (classic PAT, `repo` + `read:user`) holds the token. Do not commit
-a PAT. The card's own output on 30 Nov 2026 was **97 days, longest 97**: the run broke on
-25 Aug (0 contributions) after 6 green days; 19–24 Aug + 26 Aug–30 Nov would be 103 if that
-one day had counted. 222 of the last 366 days are active. If the number is ever challenged,
-the calendar is the evidence — do not hardcode a nicer one.
+a PAT.
+
+**The number, verified from the API** (`contributionsCollection`, 2026-01-01 → 2026-11-30): current
+**97 days**, 26 Aug → 30 Nov; longest **97** (same run, so this is the record). 3,275 contributions,
+215 of 334 days active, no hidden private contributions (`restrictedContributionsCount: 0`). The
+run broke because **25 Aug is a true zero** — 19–24 Aug are green, 25 Aug is empty, 26 Aug onward
+is the current run. Counting that one day would make it **104**, not 101, so "101" is not
+derivable from the calendar at any setting. The number needs no hardcoding: at one green day per
+day the card reads **101 on 4 Dec 2026** and keeps climbing. If it is ever challenged, this is the
+arithmetic; do not hardcode a nicer number.
 
 Pins (`backstop, policyctl, refweir, skillproof, niki-agent, busfactor`) have no public API;
 changing them is a manual click.
@@ -409,7 +415,8 @@ sitemap                    submitted, lastDownloaded 2026-11-30T03:34Z, 0 errors
 URL coverage               5 of 7 "Discovered - currently not indexed"; 2 "unknown"; last crawl never
 IndexNow                   7 URLs accepted (202) for Bing/Yandex/Naver/Seznam/Amazon
 Request Indexing quota     exhausted for the property on 30 Nov; retry the next day
-streak card                97 days current / 97 longest; break on 25 Aug
+streak card                97 current / 97 longest (26 Aug→30 Nov); reads 101 on 4 Dec unaided
+refweir                     v0.6.0-beta confirmed; dead refweir.dev links fixed in README@3ee743f
 resume                     built and verified; served at /resume.pdf
 duplicates                 three Vercel hosts 301; Render suspended (503)
 profile README             role, six systems, policyctl, site/resume/email, streak card
@@ -467,11 +474,24 @@ Everything else in this file is automatable with the commands above.
 
 ## 18. Known drift and open decisions
 
-- **refweir branding.** The repo README says "exist.io" with a `v0.4.0-enterprise` badge; the
-  site says v0.6.0-beta. Do not silently rewrite either — the owner must decide which is true.
-- **Streak number.** The card reports 97; the owner remembers "more than 101". The calendar
-  shows one zero day (25 Aug) that would make it 103 if counted. Evidence wins until the owner
-  says otherwise; do not hardcode a number.
+**Settled on 30 Nov 2026.** Recorded so nobody re-opens them or "re-fixes" them:
+
+- **refweir had no version drift.** `VERSION` and the latest release are both `v0.6.0-beta`, the
+  exist.io → Refweir rename is documented in `CHANGELOG.md`, and the README uses a dynamic
+  release badge. The earlier note in this file claiming an `exist.io` / `v0.4.0-enterprise`
+  README was wrong.
+- **The real refweir defect was a dead domain.** `refweir.dev` does not resolve (NXDOMAIN) and
+  the README linked it seven times, including a `/docs/` path that 404s on both `refweir.dev`
+  and `refweir-site.vercel.app`. Fixed in `refweir@3ee743f`: hero and Documentation now point at
+  the live site and the repo `docs/` tree, Getting Started and Benchmarks at in-page anchors.
+  `refweir.dev` stays the *intended* domain in `CHANGELOG.md`; if it is ever registered, change
+  those links plus `site.systems[refweir].homepage` in one pass and nothing else.
+- **The streak was a wrong note, not a mismatch.** See §11.1 for the arithmetic: 97 days, a true
+  zero on 25 Aug, 104 if that day counted. No surface hardcodes a number, so the card reads 101
+  on 4 Dec 2026 on its own. Do not add a literal.
+
+Still open:
+
 - **policyctl in the resume.** Excluded for space and because it is TypeScript. It is on the
   site's repository list and the profile. Re-include only if the owner trades out another
   project.

@@ -54,8 +54,16 @@ Override with `GOOGLE_CLOUD_QUOTA_PROJECT`.
 ## Reading a verdict
 
 `URL is unknown to Google` means the URL has never been crawled — not that it was rejected.
-A new property commonly reports this for days. Judge progress by `last crawl` becoming a
+`Discovered - currently not indexed` is the next stage: Google knows the URL and has queued it.
+A new property commonly reports these for days. Judge progress by `last crawl` becoming a
 date, then by impressions in `analytics`, not by checking the SERP by hand.
+
+## Request Indexing quota
+
+Google enforces a per-property daily quota on Request Indexing and publishes no number. When it
+is exhausted the dialog says "Sorry--we couldn't process this request because you've exceeded
+your daily quota. Please try submitting this again tomorrow." The inspection itself still works;
+only the submission is refused. Do not retry in a loop — it will not reset until the next day.
 
 ## Invariants
 

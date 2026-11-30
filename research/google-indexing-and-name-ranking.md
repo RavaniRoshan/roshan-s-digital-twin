@@ -262,7 +262,7 @@ those produce the followed links that profiles cannot.
 | Index status per URL | `urlInspection.index.inspect` | read-only, indexed version only; 2,000/day/site |
 | Search analytics | `searchAnalytics.query` | 25,000 rows/request, page with `startRow` |
 | Bing/Yandex/Naver/Seznam/Amazon/Yep | IndexNow | key file + POST; Google is not a participant |
-| **Request Indexing** | **none** | UI only; daily limit undocumented |
+| **Request Indexing** | **none** | UI only. On 30 Nov 2026 the property's daily quota was already exhausted when we tried, so the button refused with "you've exceeded your daily quota" — the documented limit is real and shared across the property |
 | Live URL test / rendered screenshot | none | UI only |
 | Page indexing report counts | none | UI only |
 
@@ -292,7 +292,9 @@ https://developers.google.com/search/apis/indexing-api/v3/quota-pricing)
   features". No public test shows `sameAs` changing a panel.
 - **Knowledge panel eligibility for a non-notable student** — undocumented threshold ("enough
   information available on the open web").
-- **The Request Indexing daily quota** — widely repeated as ~10/day, never published.
+- **The Request Indexing daily quota** — widely repeated as ~10/day per property, never
+  published. Observed on 30 Nov 2026: the property's quota was exhausted, and the UI refused
+  with "you've exceeded your daily quota".
 - **dev.to `rel` for new accounts** — verified on established posts only; spam heuristics are
   undocumented.
 - **AI Overviews on name queries** — no data on whether a personal-name query triggers one in

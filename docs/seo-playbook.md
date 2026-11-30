@@ -34,7 +34,8 @@ done from the codebase; the sections below say exactly what to click and what to
 **1.1 Search Console, per URL.** Open `search.google.com/search-console` →
 `roshan-s-digital-twin.vercel.app` → URL Inspection. Paste each of the seven URLs, read the
 verdict, then *Request Indexing* once each. Do not repeat it daily; re-requesting does not
-speed anything up.
+speed anything up. The property has a daily quota and publishes no number — on 30 Nov it was
+already exhausted, and the dialog says to try again tomorrow.
 
 ```
 /

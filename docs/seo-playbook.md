@@ -21,6 +21,8 @@ Status as of **29 November 2026**.
 | Custom domain | **yours** — requires buying one |
 | Four dev.to posts | published on dev.to with canonical URLs |
 
+The evidence behind these moves, with sources and the verification pass: `research/google-indexing-and-name-ranking.md`.
+
 **Ownership:** rows marked *done (code)* are the repository's and stay true only while
 `node scripts/audit.mjs` exits 0. Every row marked **yours** is owned by Roshan and cannot be
 done from the codebase; the sections below say exactly what to click and what to paste.

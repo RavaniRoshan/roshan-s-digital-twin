@@ -18,6 +18,18 @@ URL Inspection, /                        → "URL is unknown to Google", last cr
 sitemap.xml submitted                    → accepted, lastDownloaded: never at submission time
 ```
 
+After the property was verified, the sitemap submitted, and IndexNow pinged the same day:
+
+```
+sitemap lastDownloaded                   → 2026-11-30T03:34Z, 0 errors
+URL Inspection, 7 routes                 → 5 "Discovered - currently not indexed",
+                                           2 still "URL is unknown to Google"
+last crawl                               → never (nothing has been fetched yet)
+```
+
+That move from "unknown" to "discovered" is the whole first stage. What remains is the crawl
+itself, and the only lever for it is the UI button.
+
 ---
 
 ## Executive summary
@@ -326,6 +338,38 @@ A separate adversarial pass re-fetched the cited pages. Corrections folded into 
 - The Indexing API quota is 200/day by default and raisable, on the quota page rather than the
   usage page.
 - `rel=me` is excluded by enumeration in Google's outbound-link doc, not merely absent from it.
+
+---
+
+## 10. Beyond search: what actually shortens the path to interviews
+
+Search ranking is a discovery channel; it is not the hiring channel. These are the moves that
+compound with it, in order of effort-to-signal:
+
+1. **One 40-second screen recording per system.** A reviewer who can watch the approval gate
+   block a command in ten seconds does not need to clone the repo. Put the recording at the top
+   of each case page and repo README.
+2. **Make the installable things installable in one line.** `npx @policyctl/cli init`,
+   `pip install openjck`. Download counts are weak social proof, but a working install is a
+   strong one.
+3. **A Show HN or a dev.to post per release.** HN story links are followed; a front-page story
+   produces the kind of independent mention that name queries consume. Expect most to flop;
+   one that lands is worth months of profile edits.
+4. **One real contribution to an agent framework people already use** — an MCP server, a fix in
+   a coding-agent repo, a benchmark in a serving project. A merged PR in a project with 10k
+   stars gives a credible external reference that no amount of markup can.
+5. **A `/hire` block, not a paragraph.** Role, location, start date, timezone, what you want to
+   work on, and one line on what you will not do. Recruiters scan for availability; make it a
+   fact, not a vibe.
+6. **Three referral notes a week.** For each target company, one engineer who works on agents
+   or infra, two lines, the closest case page. No attachment. This converts better than any
+   application portal.
+7. **Track the funnel.** Applications, replies, interviews, offers, per week. If replies are
+   near zero after 30 tailored applications, the problem is targeting or the first line, not
+   the site.
+
+The site's job is to survive the thirty seconds after someone clicks your name. Once it does,
+volume and targeting decide.
 
 ---
 

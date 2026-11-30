@@ -29,7 +29,8 @@ describe("page metadata", () => {
   it("emits a ProfilePage whose main entity is the Person, and a code graph for a system", () => {
     const home = pageMeta("/").jsonLd;
     expect(home[0]["@type"]).toBe("ProfilePage");
-    expect(home[0].mainEntity["@type"]).toBe("Person");
+    const entity = home[0]["mainEntity"] as Record<string, unknown>;
+    expect(entity["@type"]).toBe("Person");
     const system = pageMeta("/s/refweir").jsonLd;
     expect(system[0]["@type"]).toBe("SoftwareSourceCode");
     expect(system[0].codeRepository).toMatch(/github\.com\/RavaniRoshan\//);

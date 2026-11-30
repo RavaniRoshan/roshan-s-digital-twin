@@ -379,12 +379,15 @@ function repos() {
 
 /* ------------------------------------------------------------------ posts */
 
-function posts() {
+async function posts() {
   if (!existsSync(POSTS_DIR)) {
     console.log(`no drafts at ${POSTS_DIR}`);
     return;
   }
-  const files = readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md"));
+  const only = value("--only", "");
+  const files = readdirSync(POSTS_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .filter((f) => !only || f.includes(only));
   const key = process.env.DEV_TO_API_KEY;
   console.log(`${files.length} drafts · dev.to key ${key ? "present" : "missing"}\n`);
 
@@ -401,36 +404,38 @@ function posts() {
       console.log("  skipped: set DEV_TO_API_KEY to publish");
       continue;
     }
-    const res = spawnSync(
-      "curl",
-      [
-        "-s",
-        "-X",
-        "POST",
-        "https://dev.to/api/articles",
-        "-H",
-        `api-key: ${key}`,
-        "-H",
-        "content-type: application/json",
-        "-d",
-        JSON.stringify({
-          article: {
-            title,
-            published: true,
-            ...(canonical ? { canonical_url: canonical } : {}),
-            body_markdown: body,
-            tags: tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 4),
-          },
-        }),
-      ],
-      { encoding: "utf8" },
-    );
-    try {
-      const json = JSON.parse(res.stdout);
-      console.log(json.url ? `  published ${json.url}` : `  failed ${res.stdout.slice(0, 200)}`);
-    } catch {
-      console.log(`  failed ${res.stdout.slice(0, 200)}`);
+    const payload = JSON.stringify({
+      article: {
+        title,
+        published: true,
+        ...(canonical ? { canonical_url: canonical } : {}),
+        body_markdown: body,
+        tags: tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 4),
+      },
+    });
+
+    let published = null;
+    for (let attempt = 0; attempt < 4 && !published; attempt++) {
+      const res = spawnSync(
+        "curl",
+        ["-s", "-X", "POST", "https://dev.to/api/articles", "-H", `api-key: ${key}`, "-H", "content-type: application/json", "-d", payload],
+        { encoding: "utf8" },
+      );
+      try {
+        const json = JSON.parse(res.stdout);
+        if (json.url) published = json.url;
+        else if (json.status === 429 || /rate limit/i.test(json.error ?? "")) {
+          await new Promise((r) => setTimeout(r, 35000));
+        } else {
+          console.log(`  failed ${JSON.stringify(json).slice(0, 200)}`);
+          break;
+        }
+      } catch {
+        console.log(`  failed ${res.stdout.slice(0, 200)}`);
+        break;
+      }
     }
+    console.log(published ? `  published ${published}` : "  gave up after retries");
   }
   if (!arg("--apply")) console.log("\ndry run. pass --apply to publish (needs DEV_TO_API_KEY).");
 }

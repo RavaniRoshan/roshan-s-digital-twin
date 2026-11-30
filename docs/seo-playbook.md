@@ -12,12 +12,13 @@ Status as of **29 November 2026**.
 | `now` strip, named university, negative result on the page | done (code) |
 | Sitemap without build-clock `lastmod`; unknown slugs 404 | done (code) |
 | Search Console verification | done (meta tag present) |
-| URL Inspection + Request Indexing | **yours** — needs the GSC UI |
-| Duplicate deployments retired | done — three Vercel hosts 301; Render remains |
+| Sitemap submission | done via `npm run gsc -- sitemaps --submit` (once OAuth is approved) |
+| URL Inspection + Request Indexing | `npm run gsc -- inspect <url> --open`; the last click is Google's UI |
+| Duplicate deployments retired | done — three Vercel hosts 301; Render service suspended |
 | GitHub profile README + pinned systems | README and links done; pins are web-only |
 | Reciprocal profile links | **yours** — the site already links out; the profiles must link back |
 | Custom domain | **yours** — requires buying one |
-| Four dev.to drafts | written in `content/posts/`, awaiting a `DEV_TO_API_KEY` |
+| Four dev.to posts | published on dev.to with canonical URLs |
 
 **Ownership:** rows marked *done (code)* are the repository's and stay true only while
 `node scripts/audit.mjs` exits 0. Every row marked **yours** is owned by Roshan and cannot be

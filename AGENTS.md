@@ -143,6 +143,11 @@ It is dry-run by default; `--apply` changes things.
 | `posts --apply` | publishes `content/posts/*.md` to dev.to with a canonical URL (needs `DEV_TO_API_KEY`) |
 | `serp` | what the name queries return right now (Firecrawl search) |
 
+`tools/gsc.mjs` (`npm run gsc`) covers Search Console through the Webmasters and URL Inspection
+APIs, using the application-default token that `gcloud auth application-default login` mints with
+the `webmasters` scope. `auth` is the only interactive step. Request Indexing has no API — `inspect
+--open` prints the exact UI link so it is a paste, not a hunt.
+
 Duplicate hosts redirect with `statusCode: 301` and `source: "/(.*)"`, so paths survive. The
 `ravani-roshan-singh` project had Bot Protection set to *challenge*, which beat the redirect with
 a 429; `vercel firewall managed-rulesets update bot-protection --action off` plus

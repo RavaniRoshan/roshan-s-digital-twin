@@ -3,10 +3,12 @@
 Reusable answer bank. Every claim below is traceable to a public repository; do
 not add numbers that the repo cannot show. Adjust voice, keep the facts.
 
-## AryaXAI — AI Agent Engineer Intern (applied 2026-11-30)
+## AryaXAI — AI Agent Engineer Intern (draft — not submitted)
 
 Form: https://easyapply.jobs/r/QGXtFFQ27GIBdQ45UD0V → Screenloop, job_posts/8648.
-Remaining fields at handoff: phone, current CTC, notice period, resume upload.
+Remaining fields: phone, current CTC, salary expectation, notice period, consent.
+Resume upload works by constructing a File in page context (the extension file path
+is not readable by Chrome).
 
 ### 1. Describe one agent or AI system you architected end-to-end
 

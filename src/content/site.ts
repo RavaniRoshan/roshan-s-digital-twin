@@ -190,6 +190,11 @@ export const site = {
         href: "https://www.linkedin.com/in/roshan-ravani-3a79882a3/",
       },
       {
+        label: "dev.to",
+        handle: "roshan_ravanisingh_41e23",
+        href: "https://dev.to/roshan_ravanisingh_41e23",
+      },
+      {
         label: "microsoft",
         handle: "badges",
         href: "https://learn.microsoft.com/en-us/users/me/achievements#badges-section",

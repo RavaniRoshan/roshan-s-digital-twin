@@ -515,6 +515,7 @@ profile README             role, six systems, policyctl, site/resume/email, stre
 | Request Indexing for the seven URLs | UI only; per-property daily quota | yes, daily |
 | Change GitHub pinned repositories | no public API | yes |
 | Edit LinkedIn headline / website field | no public API | yes |
+| Fix LinkedIn name order `ROSHAN RAVANI` → `Ravani Roshan`; same for Product Hunt / Peerlist if those profiles are his | no public API | yes |
 | Buy and attach a domain | costs money; owner's decision | yes |
 | Merge/close the Render service | only if the canonical host changes | yes |
 

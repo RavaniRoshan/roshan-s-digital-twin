@@ -381,6 +381,33 @@ constant (`site.url`), add the old host → new host 301 in `vercel.json`, add t
 in Search Console, and submit its sitemap. Do not buy a domain without the owner's decision;
 cost is the reason it is still a subdomain.
 
+### 11.7 Job applications
+
+Drafts and the answer bank live in `content/applications/`. Each file is one
+application: the role, the form URL, the answers used, and what is still missing.
+Answers are written only from repository-verifiable facts — no invented metrics,
+no claimed production deployment, no years of experience. Reuse them; re-verify the
+links before sending.
+
+**What the market actually looks like (30 Nov 2026).** LinkedIn: 3 AI-intern roles
+for Greater Ahmedabad, 70 for India-wide remote in the past week. Internshala: 159
+AI/ML/software listings, heavily unpaid or junior-shop. The shortlist therefore
+weights remote and Bengaluru, and the strong fits are agent-infrastructure roles.
+
+**Tooling that works, and what does not.**
+
+| Source | Access | Note |
+|---|---|---|
+| Internshala | plain HTTP, browser UA | server-rendered; the card parser pattern is in the application notes |
+| LinkedIn public search | plain HTTP | throttles to 429 after ~2 pages; the logged-in bridge UI cannot supply hrefs (cards are click-driven, ids only via `currentJobId`) |
+| Firecrawl | blocked for LinkedIn; **out of credits (402)** on 30 Nov | do not build a pipeline on it until credits are restored |
+| Ashby / Greenhouse / Lever | unauthenticated JSON | best signal per request: `api.ashbyhq.com/posting-api/job-board/<org>` |
+
+**Never fabricated on an application:** phone number, current CTC, expected salary,
+notice period, availability date, or the consent checkbox. Those are the owner's
+statements, not the agent's. A half-complete form handed over with the essays
+written is the correct stop point.
+
 ---
 
 ## 12. The resume

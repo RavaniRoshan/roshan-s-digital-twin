@@ -208,12 +208,11 @@ export const site = {
    * a personal site that proves someone is still home.
    */
   now: {
-    updated: "november 2026",
+    updated: "december 2026",
     items: [
       {
         label: "building",
-        body: "refweir's capability leases, and the IC2E manuscript on carbon-aware routing.",
-        href: "/s/refweir",
+        body: "aeris's developer preview and undertow's first release, alongside refweir's leases and the IC2E manuscript on carbon-aware routing.",
       },
       {
         label: "last failure",
@@ -274,6 +273,27 @@ export const site = {
    * entries would destroy the signal they exist to create.
    */
   notes: [
+    {
+      id: "n6",
+      date: "DEC 2026",
+      title: "Evidence, not enforcement, is what a build tracer should sell",
+      body: "Undertow traces a command you choose, stores normalised syscall evidence in SQLite, and explains failures with deterministic rules. A missing file near a failed exit is reported as a candidate, never as a proven cause — the report names the errno and the event sequence behind every statement, and absence of a finding is not evidence of correctness.",
+      href: "https://github.com/RavaniRoshan/undertow",
+    },
+    {
+      id: "n7",
+      date: "DEC 2026",
+      title: "A tool response is not proof the effect happened",
+      body: "EffectSpec, a pre-event alpha rehearsal, runs controlled fault experiments against synthetic loopback fixtures and records transport outcome, physical calls and ledger state separately. A claim fails on one counterexample and stays unknown on missing or stale evidence — there is no weighted trust score and no global safe flag.",
+      href: "https://github.com/RavaniRoshan/effectspec-alpha",
+    },
+    {
+      id: "n8",
+      date: "DEC 2026",
+      title: "A browser written from scratch is mostly its refusals",
+      body: "Aeris is an independent Rust browser engine — parser, layout, rasterizer, JavaScript engine and sandboxed renderer, embedding no Chromium, WebKit, Gecko, Servo or V8. The developer preview loads only local files and loopback servers, and the renderer refuses to start without user namespaces and seccomp. At the pinned suite revisions it passes 7,042 of 7,042 html5lib tokenizer tests and 78,228 of 103,010 Test262 run cases; the online gate it has not yet met is stated in the repository.",
+      href: "https://github.com/RavaniRoshan/aeris",
+    },
     {
       id: "n1",
       date: "NOV 2026",
@@ -378,6 +398,78 @@ export const site = {
       language: "TypeScript",
       href: "https://github.com/RavaniRoshan/siteproof",
     },
+    {
+      slug: "aeris",
+      description: "Independent web browser engine from scratch in Rust — parser, layout, JavaScript engine, sandboxed renderer, no Chromium, WebKit, Gecko or V8 inside. Developer preview (v0.0.1), Linux and loopback only until its online gate is met; no license chosen yet.",
+      language: "Rust",
+      href: "https://github.com/RavaniRoshan/aeris",
+    },
+    {
+      slug: "undertow",
+      description: "Command-scoped syscall evidence tracer for local Linux builds: ptrace a command you choose, store normalised evidence in SQLite, explain failures with deterministic rules. v0.1.0, 38 tests on the recorded host.",
+      language: "Rust",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/undertow",
+    },
+    {
+      slug: "effectspec-alpha",
+      description: "Pre-event alpha prototype, not an event submission: local-first tool reliability contract lab — controlled fault experiments against synthetic loopback fixtures, scoped evidence, conservative recovery policies.",
+      language: "TypeScript",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/effectspec-alpha",
+    },
+    {
+      slug: "maxcode",
+      description: "Terminal coding agent that separates doing the work from declaring it done: a planner splits the task, a worker edits, and the repository's own checks must pass before a step closes. v0.1.0-alpha.1, live on local Ollama logs.",
+      language: "Python",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/maxcode",
+    },
+    {
+      slug: "claude-code-ecosystem-guide",
+      description: "Field guide to the open-source ecosystem around Claude Code: 118 repositories across 11 domains, with 11 V2 workflow kits of individually installable skills and checkable results.",
+      language: "HTML",
+      href: "https://github.com/RavaniRoshan/claude-code-ecosystem-guide",
+    },
+    {
+      slug: "ghost-notch",
+      description: "Cloak pattern checker: walks a printed seam, measures where the notch drifts from target size in millimetres, proposes one notch move, and prints a correction slip at actual size. Everything runs in the browser.",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/ghost-notch",
+    },
+    {
+      slug: "busfactor",
+      description: "Operability verdict for an unfamiliar codebase: risk map, an OPERATE.md, and questions only the original author can answer — every claim cites a file and line, no repository code is executed.",
+      language: "TypeScript",
+      href: "https://github.com/RavaniRoshan/busfactor",
+    },
+    {
+      slug: "dialctl",
+      description: "Local-first TRAI TCCCPR A2P voice compliance gate: six deterministic pre-dial rules, subscriber numbers HMAC-hashed before disk, every decision appended to a SHA-256 hash-chained ledger.",
+      language: "Python",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/dialctl",
+    },
+    {
+      slug: "proofline",
+      description: "Claim-evidence checker for brand governance: a draft is checked against an owner-approved, versioned fact register, with the source span, version and validity dates behind every verdict. CodeNexus India 2026, Round 2.",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/proofline",
+    },
+    {
+      slug: "archguard",
+      description: "Architecture-as-code ratchet: tree-sitter AST drift detection where a rule may tighten but never loosen, so a codebase can improve or hold and never quietly trade its structure back.",
+      language: "TypeScript",
+      href: "https://github.com/RavaniRoshan/archguard",
+    },
+    {
+      slug: "metroresolve",
+      description: "Offline-first complaint triage for metro operations across Gujarati, Hindi, English and mixed script: explainable department queues, urgency scored with visible reasons, reply drafts in the complainant's language. Metro Hacks PS-07.",
+      language: "TypeScript",
+      href: "https://github.com/RavaniRoshan/metroresolve",
+    },
   ] satisfies ActiveRepo[],
 
   systems: [
@@ -432,14 +524,14 @@ export const site = {
       capabilities: [
         "Approval gate — every gated command and write is a card you can refuse",
         "Eleven providers — Anthropic, OpenAI, Gemini, Groq, OpenRouter, Together, DeepSeek, NVIDIA, Mistral, xAI, Ollama",
-        "Local by conviction — sessions, skills and credentials in ~/.niki, no telemetry, 1.8 ms cold start",
+        "Local by conviction — sessions and credentials in ~/.niki, skills also read from .agents, `niki mcp` manages servers, 1.8 ms cold start",
       ],
       problem:
         "A long agent session costs attention and trust, not just tokens. Most agents answer with motion — a chat box, a spinner, and no gate between the model and your filesystem.",
       approach: [
         "Put a decision in front of every mutation, and tell the model what you decided.",
         "Compile the turn loop, providers, tools, policy, sessions, MCP and UI into one executable.",
-        "Keep state on disk so the session belongs to you and works offline.",
+        "Keep state on disk so the session belongs to you and works offline — and learn a provider's context window from its own refusal instead of guessing.",
       ],
       proof: {
         claim: "The agent starts in milliseconds, not seconds.",
@@ -500,21 +592,21 @@ export const site = {
       capabilities: [
         "Token budgets enforced in-process, at the call site, not by hope",
         "Backpressure, retry policy and circuit breaking per provider",
-        "AIMD congestion control and priority-based admission under contention",
+        "AIMD congestion control, priority admission, and an OpenAI Agents SDK adapter on main",
       ],
       problem:
         "An agent loop that retries on a rate limit is a financial instrument pointed at your own account. Most guardrails live outside the process, where they cannot see the loop that is actually spinning.",
       approach: [
         "Intercept the transport so a budget is enforced in the same process as the agent.",
         "Trip on repeated failure instead of hammering a provider that is already down.",
-        "Keep the policy provider-agnostic so one layer covers OpenAI and Anthropic.",
+        "Keep the policy provider-agnostic so one layer covers OpenAI, Anthropic and the OpenAI Agents SDK — with fleet controls (durable alert outbox, versioned policy document) opt-in and off by default.",
       ],
       proof: {
         claim: "The control path costs less than a millisecond.",
         measured:
           "p50 0.07 ms and p99 0.080 ms for the control path, against a direct-call p99 of 0.261 ms, on an offline mock transport.",
         reproduce: "README → Mechanism Checks; the live probe is opt-in.",
-        limit: "The overhead figures come from the mock transport, not a live provider call.",
+        limit: "The overhead figures come from the mock transport, not a live provider call. The December fleet controls are prototypes whose gate is external evidence, named in the repository's KNOWN_LIMITATIONS.md.",
       },
     },
     {
@@ -587,6 +679,54 @@ export const site = {
   ] satisfies SystemNode[],
 
   timeline: [
+    {
+      id: "t7",
+      date: "DEC 2026",
+      title: "aeris v0.0.1 — a browser engine written from scratch",
+      body: "Parser, layout, rasterizer, JavaScript engine and sandboxed renderer in Rust, embedding no existing engine. Developer preview for Linux: local files and loopback only, no independent audit, no license chosen yet.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/aeris",
+    },
+    {
+      id: "t8",
+      date: "DEC 2026",
+      title: "undertow v0.1.0 — syscall evidence for your own builds",
+      body: "Traces a command you choose with ptrace, stores normalised process, file and network evidence in SQLite, and explains failures with deterministic rules — a candidate cause, never a proven one.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/undertow",
+    },
+    {
+      id: "t9",
+      date: "DEC 2026",
+      title: "niki-agent — the 2.10 ergonomics batch on main",
+      body: "Subagent hook ids, `niki mcp` server management, skills read from .agents, recall handoffs behind compaction, a context window learned from the provider's own refusal, and file preview — past the v2.9.0 release, not yet tagged.",
+      status: "active",
+      href: "https://github.com/RavaniRoshan/niki-agent",
+    },
+    {
+      id: "t10",
+      date: "DEC 2026",
+      title: "backstop — past v0.8.0: Agents SDK adapter and fleet opt-ins",
+      body: "An OpenAI Agents SDK adapter spending through the ordinary budget reservation, plus two off-by-default fleet prototypes (durable alert outbox, versioned policy document) whose gate is external evidence.",
+      status: "active",
+      href: "https://github.com/RavaniRoshan/backstop",
+    },
+    {
+      id: "t11",
+      date: "DEC 2026",
+      title: "effectspec-alpha — a reliability contract rehearsal",
+      body: "Pre-event alpha, not a submission: controlled fault experiments against synthetic fixtures where a claim fails on one counterexample and otherwise stays unknown. Blind retry duplicated 50.0% of effects in the paired synthetic benchmark (n=120 per policy); the contract-aware policy duplicated 0.0%.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/effectspec-alpha",
+    },
+    {
+      id: "t12",
+      date: "DEC 2026",
+      title: "claude-code-ecosystem-guide V2 — eleven workflow kits",
+      body: "The December 2 review recut 118 repositories across 11 domains into 11 workflow kits and 25 individually installable skills, each linked to its reviewed SKILL.md at a full commit.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/claude-code-ecosystem-guide",
+    },
     {
       id: "t1",
       date: "NOV 2026",

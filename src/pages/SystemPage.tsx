@@ -60,9 +60,17 @@ export function SystemPage() {
           <span className="o-3">{system.language}</span>
           <span className="o-3">{system.runtime}</span>
           {system.license && <span className="o-3">{system.license}</span>}
+          {system.version && <span className="o-3">{system.version}</span>}
+          {system.updated && <span className="o-3">updated {system.updated}</span>}
         </div>
 
         <p className="mt-5 text-sm leading-relaxed">{system.summary}</p>
+
+        {system.proof && (
+          <p className="prose-measure mt-5 border-l pl-4 text-sm leading-relaxed italic o-2">
+            {system.proof.claim}
+          </p>
+        )}
 
         <div className="mt-5 flex flex-wrap gap-1.5">
           {system.topics.map((t) => (
@@ -89,6 +97,16 @@ export function SystemPage() {
               className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
             >
               live demo <ArrowUpRight className="size-3.5" />
+            </a>
+          )}
+          {system.version && (
+            <a
+              href={`${system.href}/releases/latest`}
+              target="_blank"
+              rel="noreferrer"
+              className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+            >
+              release {system.version} <ArrowUpRight className="size-3.5" />
             </a>
           )}
         </div>
@@ -151,6 +169,7 @@ export function SystemPage() {
               label={s.codename}
               badge={s.status}
               value={s.language}
+              detail={s.tagline}
               to={`/s/${s.slug}`}
             />
           ))}

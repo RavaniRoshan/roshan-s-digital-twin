@@ -110,6 +110,9 @@ llms.ts               build plugin: llms.txt, llms-full.txt, sitemap.xml, md/<sl
 vercel.json           cleanUrls, trailingSlash:false · crons: daily /api/streak-tick
 api/streak-tick.js    queues the profile repo's streak workflow (Vercel cron)
 scripts/audit.mjs     the executable form of the invariants
+scripts/drift.mjs     linked repos pushed after the last site.ts commit (stale report)
+scripts/linkcheck.mjs outbound links in site.ts; warn-only in CI
+scripts/generate-og.py per-system 1200x630 social cards in public/og/
 tools/roshan.mjs      the operator CLI (npm run roshan)
 tools/gsc.mjs         Search Console CLI (npm run gsc)
 skills/search-console/SKILL.md   operating note for the GSC CLI
@@ -161,8 +164,9 @@ resurrect the soft-404.
 
 - `https://backinstop.vercel.app` is the real Backstop demo. The spelling is the deployed
   name; `backstop.vercel.app` is an unrelated Clerk template. Do not "fix" it.
-- The Google Fonts stylesheet is intentionally non-blocking (`media="print"` + swap). A
-  blocking font request blanks the boot screen on slow connections.
+- The self-hosted font stylesheet (`/fonts/fonts.css`, latin subsets of the three families)
+  is intentionally non-blocking (`media="print"` + swap). A blocking font request blanks the
+  boot screen on slow connections. No third-party request remains at runtime.
 - `meta-pages.ts` runs in `closeBundle`, after Vite writes `dist`; it reads `dist/index.html`
   once and stamps every route from the pristine shell.
 - React 19 leaves `<title>`/`<meta>` in the body when rendered to string. We do not SSR; if
@@ -466,6 +470,13 @@ refweir                     v0.6.0-beta confirmed; dead refweir.dev links fixed 
 resume                     built and verified; served at /resume.pdf
 duplicates                 three Vercel hosts 301; Render suspended (503)
 profile README             role, six systems, policyctl, site/resume/email, streak card
+december 2026 refresh      aeris/undertow/effectspec-alpha/maxcode/ghost-notch + busfactor,
+                           dialctl, proofline, archguard, metroresolve listed; niki 2.10 batch
+                           and backstop fleet work summarised as unreleased; case-page bodies
+                           pre-rendered into stamped HTML (non-fatal); per-system OG cards;
+                           build-log section; fonts self-hosted; resume regenerated (undertow
+                           added, geometry verified). Homepage indexed 2026-12-11; the six case
+                           pages were still "discovered, never crawled" at that date.
 ```
 
 ---

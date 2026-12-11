@@ -21,6 +21,10 @@ export interface SystemNode {
   language: string;
   runtime: string;
   status: "active" | "stable" | "archived" | "research";
+  /** Latest tagged release, when the repository tags releases. */
+  version?: string;
+  /** Month of the last push to the repository, as shown on the case page. */
+  updated?: string;
   license?: string;
   href: string;
   homepage?: string;
@@ -483,6 +487,8 @@ export const site = {
       language: "Go",
       runtime: "sqlite · git",
       status: "active",
+      version: "v0.6.0-beta",
+      updated: "DEC 2026",
       license: "Apache-2.0",
       href: "https://github.com/RavaniRoshan/refweir",
       homepage: "https://refweir-site.vercel.app",
@@ -517,6 +523,8 @@ export const site = {
       language: "Rust",
       runtime: "terminal · mcp",
       status: "active",
+      version: "v2.9.0",
+      updated: "DEC 2026",
       license: "MIT",
       href: "https://github.com/RavaniRoshan/niki-agent",
       homepage: "https://niki-site.vercel.app",
@@ -551,6 +559,7 @@ export const site = {
       language: "Python",
       runtime: "pypi · npm",
       status: "active",
+      updated: "APR 2026",
       license: "MIT",
       href: "https://github.com/RavaniRoshan/openjck-cloud",
       homepage: "https://openjck.vercel.app",
@@ -585,6 +594,8 @@ export const site = {
       language: "Python",
       runtime: "openai · anthropic",
       status: "active",
+      version: "v0.8.0",
+      updated: "DEC 2026",
       license: "MIT",
       href: "https://github.com/RavaniRoshan/backstop",
       homepage: "https://backinstop.vercel.app",
@@ -619,6 +630,7 @@ export const site = {
       language: "Python",
       runtime: "cuda · gguf",
       status: "stable",
+      updated: "AUG 2026",
       license: "MIT",
       href: "https://github.com/RavaniRoshan/mini-llm-engine",
       topics: ["inference", "kv-cache", "batching", "quantization", "serving"],
@@ -652,6 +664,7 @@ export const site = {
       language: "Python",
       runtime: "fastapi · sqlite",
       status: "active",
+      updated: "SEP 2026",
       license: "Apache-2.0",
       href: "https://github.com/RavaniRoshan/divya",
       topics: ["decision-system", "evaluation", "red-team", "provenance", "python"],

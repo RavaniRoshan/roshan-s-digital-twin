@@ -65,7 +65,7 @@ add it in both places.
 | label / data | IBM Plex Mono | 11px | `0.14em` tracking, uppercase, `.o-3` |
 | micro | IBM Plex Mono | 10px | table headers, `0.14em` |
 
-Loaded from Google Fonts, **non-blocking**: the stylesheet is requested with
+Self-hosted latin subsets (`public/fonts/fonts.css`, downloaded from Google Fonts), **non-blocking**: the stylesheet is requested with
 `media="print"` and swapped to `all` on load, with a `<noscript>` fallback. `display=swap`
 is in the URL. This is deliberate — a render-blocking font request would blank the boot
 screen on a slow link.
@@ -112,6 +112,7 @@ React component.
 
 - Reveal at **260ms**, so a warm cache never sees it.
 - Once shown, minimum **560ms** on screen, then a **240ms** fade and a 4px rise.
+- A repeat visit in the same tab session (`sessionStorage rr:boot-seen`) skips both waits.
 - Dismissed by `window.__bootDone()` from an effect in `App`; timers are the source of
   truth, never `transitionend`.
 - Palette: inline `--boot-bg` / `--boot-fg` / `--boot-accent`, one block per accent and mode.

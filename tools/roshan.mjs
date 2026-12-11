@@ -255,6 +255,15 @@ async function redirects() {
 
 function profileReadme() {
   const links = SYSTEMS.map((s) => `- **[${s.repo}](${GITHUB}/${s.repo})** — ${s.line}`).join("\n");
+  // Not in SYSTEMS on purpose: that list also drives `repos`, which points
+  // homepages at case pages — these two have no case page. The streak card
+  // embed must survive --apply: the live README carries it and it is
+  // regenerated daily by the profile repo's own workflow.
+  const extra = [
+    `- **[undertow](${GITHUB}/undertow)** — Command-scoped syscall evidence tracer for local Linux builds — ptrace the command you chose, store normalised evidence in SQLite, and get candidate causes, never proven ones. v0.1.0.`,
+    `- **[aeris](${GITHUB}/aeris)** — Independent web browser engine from scratch in Rust — parser, layout, JavaScript engine and sandboxed renderer, no Chromium/WebKit/Gecko/V8 inside; developer preview, loopback only until its online gate is met.`,
+  ].join("\n");
+  const streak = `<div align="center">\n\n<img src="https://raw.githubusercontent.com/${USER}/${USER}/main/assets/streak.svg" alt="GitHub streak card — current and longest streak" width="100%" />\n\n</div>`;
   return `# Ravani Roshan
 
 **AI systems engineer — agent runtimes, LLM serving, and the reliability layer underneath them.**
@@ -270,9 +279,14 @@ graduating August 2027; looking for AI systems and agent infrastructure internsh
 ## What I am working on
 
 ${links}
+${extra}
 
 Every number above is measured and reproducible; each repository says how. Where a benchmark
 does not exist, the repository says that too.
+
+## GitHub activity
+
+${streak}
 
 ## How I work
 

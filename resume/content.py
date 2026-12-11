@@ -4,7 +4,8 @@ Every claim here is traceable to a repository, release, or registry entry:
 
 - Refweir: github.com/RavaniRoshan/refweir (Go, Apache-2.0, v0.6.0-beta),
   README "Dual Transports", "Ephemeral Capability Leases", "Native MCP".
-- Niki Agent: github.com/RavaniRoshan/niki-agent (Rust, MIT, v2.8.0),
+- Niki Agent: github.com/RavaniRoshan/niki-agent (Rust, MIT, v2.9.0 released;
+  2.10 batch on main),
   README "One binary, no runtime", eleven providers, 1.8 ms measured start.
 - OpenJCK: pypi.org/project/openjck and npmjs.com/package/openjck (0.3.3),
   README guard config and protocol spec.
@@ -27,11 +28,8 @@ CONTACT = (
 
 SUMMARY = (
     "Final-year Computer Science engineering student building agent infrastructure and LLM "
-    "systems: a self-hosted Git forge for coding agents, a Rust terminal agent with eleven "
-    "providers, an agent observability runtime on PyPI and npm, an in-process AI SDK "
-    "reliability layer, a from-scratch LLM serving engine, and a typed-decision "
-    "market-intelligence system. Seeking an AI systems internship; hands-on with Rust, Go, "
-    "Python, TypeScript, MCP, Docker, and PostgreSQL."
+    "systems - agent runtimes, capability leases, observability, reliability layers, and "
+    "from-scratch inference serving. Seeking an AI systems internship."
 )
 
 EDUCATION = (
@@ -56,19 +54,20 @@ PROJECTS = [
         [
             "Built a vendor-neutral Git forge for autonomous coding agents: smart-HTTP and "
             "pure-Go SSH transports, HMAC-SHA256 capability leases, and per-agent ref isolation.",
-            "Shipped as one hermetic binary (embedded React UI, SQLite WAL, CGO disabled) with "
-            "native MCP endpoints and an autonomous PR reviewer doing AST analysis, secret "
-            "detection, and policy-gated merges.",
+            "Shipped as one hermetic binary (embedded UI, SQLite WAL, CGO disabled) with native "
+            "MCP and an autonomous PR reviewer: AST analysis, secret detection, policy-gated "
+            "merges.",
         ],
     ),
     (
         "Niki Agent",
         " - Terminal Coding Agent | Rust, MCP, LLM Providers | Oct 2026 - Present",
         [
-            "Built a single-binary Rust coding agent (v2.8.0) with eleven providers, local "
-            "sessions, an MCP client, subagents, and an approval gate before every write.",
-            "Kept it local-first: credentials and trust store on disk, no telemetry, a measured "
-            "1.8 ms cold start, and sessions that replay from ~/.niki without a runtime to install.",
+            "Built a single-binary Rust coding agent (v2.9.0) with eleven providers, local "
+            "sessions, an MCP client (`niki mcp` management), .agents skills, and an approval "
+            "gate before every write; the 2.10 batch on main adds recall handoffs.",
+            "Local-first throughout: credentials and trust store on disk, no telemetry, a "
+            "measured 1.8 ms cold start, and sessions that replay from ~/.niki.",
         ],
     ),
     (
@@ -78,8 +77,8 @@ PROJECTS = [
         [
             "Built an observability runtime for agent systems: Python SDK instrumentation, "
             "step-level traces, token and cost accounting, loop detection, and a dashboard.",
-            "Published on PyPI and npm (v0.3.3); the guard layer hard-stops a session on cost or "
-            "step limits, and the trace format is a versioned protocol rather than an internal schema.",
+            "Published on PyPI and npm (v0.3.3); the guard hard-stops on cost or step limits, "
+            "over a versioned trace protocol.",
         ],
     ),
     (
@@ -90,8 +89,8 @@ PROJECTS = [
             "Built an in-process safety layer enforcing token budgets, circuit-breaking, and "
             "retries for OpenAI/Anthropic clients by intercepting the transport, with no proxy.",
             "Implemented AIMD congestion control, priority-based admission, hierarchical "
-            "per-agent budgets, and Wedge, a multi-agent diff CLI that isolates cost across "
-            "parallel agents.",
+            "per-agent budgets, an OpenAI Agents SDK adapter, and Wedge, a multi-agent diff "
+            "CLI that isolates cost across parallel agents.",
         ],
     ),
     (
@@ -100,20 +99,28 @@ PROJECTS = [
         [
             "Built a from-scratch serving stack on the nano-vLLM reference: paged KV cache, "
             "continuous batching, prefix sharing, and an OpenAI-compatible server.",
-            "Added GGUF Q8_0/Q4_K_M quantization and a benchmark harness against vLLM and "
-            "llama.cpp; verified 86.9% KV utilisation and exact dequantization parity with BF16.",
+            "Added GGUF Q8_0/Q4_K_M quantization with exact dequantization parity against "
+            "BF16, and a benchmark harness against vLLM and llama.cpp (86.9% KV utilisation).",
         ],
     ),
     (
         "Divya",
         " - Typed-Decision Market Intelligence | Python, FastAPI, SQLite | Sep 2026",
         [
-            "Built a market-intelligence system over a versioned decision protocol: a typed "
-            "System-1 decision engine with evidence provenance, traces, and an optional "
-            "recurrent reasoning loop.",
-            "Evaluated it honestly: 378 tests and a 43-case red-team suite that found and fixed "
-            "15 defects; the recurrent loop matched accuracy at four times the latency, so it is "
-            "not the default.",
+            "Built over a versioned decision protocol: typed System-1 decisions with evidence "
+            "provenance and traces, plus an optional recurrent reasoning loop.",
+            "Evaluated honestly: 378 tests and a 43-case red-team suite found and fixed 15 "
+            "defects; the recurrent loop matched accuracy at 4x the latency, so it is not the "
+            "default.",
+        ],
+    ),
+    (
+        "Undertow",
+        " - Syscall Evidence Tracer for Local Builds | Rust, ptrace, SQLite | Dec 2026",
+        [
+            "Built a command-scoped syscall tracer (v0.1.0): ptrace a command you choose, "
+            "store normalised evidence in SQLite, and explain failures with deterministic rules "
+            "- candidates, never proven causes.",
         ],
     ),
 ]

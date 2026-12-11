@@ -1,7 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { ControlPanel } from "@/components/ControlPanel";
-import { GutterField } from "@/components/GutterField";
-import { Noise } from "@/components/Noise";
+
+// Decorative layers (cursor-reactive gutters, film noise): pointer-events-none
+// and purely atmospheric, so they load after first paint instead of blocking
+// the text on every route.
+const GutterField = lazy(() =>
+  import("@/components/GutterField").then((m) => ({ default: m.GutterField })),
+);
+const Noise = lazy(() => import("@/components/Noise").then((m) => ({ default: m.Noise })));
 import { site } from "@/content/site";
 
 const ROLES = [
@@ -16,6 +22,7 @@ const NAV = [
   { id: "position", label: "position" },
   { id: "rack", label: "rack" },
   { id: "research", label: "research" },
+  { id: "build-log", label: "build log" },
   { id: "capabilities", label: "capabilities" },
   { id: "notes", label: "notes" },
   { id: "contact", label: "contact" },
@@ -214,8 +221,16 @@ export function Shell({
 }) {
   return (
     <div id="top" className="relative min-h-screen">
-      <GutterField />
-      <Noise />
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:border focus:border-chroma focus:bg-background focus:px-3 focus:py-2 focus:text-sm"
+      >
+        skip to content
+      </a>
+      <Suspense fallback={null}>
+        <GutterField />
+        <Noise />
+      </Suspense>
       <ControlPanel />
       <div className="column relative z-10 flex min-h-screen w-full max-w-[640px] flex-col">
         <div className="px-4">
@@ -223,7 +238,7 @@ export function Shell({
           <Availability />
         </div>
         {nav && <Nav />}
-        <main className="flex-1 px-4 pb-16 pt-2">{children}</main>
+        <main id="content" tabIndex={-1} className="flex-1 px-4 pb-16 pt-2 outline-none">{children}</main>
         <div className="px-4">
           <Footer />
         </div>

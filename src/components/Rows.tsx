@@ -70,6 +70,7 @@ export function Row({
   href,
   to,
   lead,
+  detail,
   muted = false,
   onSelect,
   className,
@@ -81,16 +82,28 @@ export function Row({
   /** In-app route. Renders the whole row as an anchor so it is crawlable. */
   to?: string;
   lead?: ReactNode;
+  /** One quiet line under the label — a description, a tagline. */
+  detail?: string;
   muted?: boolean;
   onSelect?: () => void;
   className?: string;
 }) {
+  // An external href makes the whole row the anchor, same as `to`: one
+  // interactive element, one generous target. The value then renders as text
+  // inside it rather than as a nested link.
+  const wholeRowHref = href && !to && !onSelect;
+
   const inner = (
     <>
-      <span className="flex min-w-0 items-center gap-2 overflow-hidden">
-        {lead}
-        <span className="shrink-0 font-semibold">{label}</span>
-        {badge && <span className="mono shrink-0 o-3">{badge}</span>}
+      <span className="flex min-w-0 flex-col items-start gap-0.5">
+        <span className="flex max-w-full items-center gap-2 overflow-hidden">
+          {lead}
+          <span className="shrink-0 font-semibold">{label}</span>
+          {badge && <span className="mono shrink-0 o-3">{badge}</span>}
+        </span>
+        {detail && (
+          <span className="prose-measure line-clamp-2 text-xs leading-relaxed o-3">{detail}</span>
+        )}
       </span>
 
       {(value || href || to || onSelect) && (
@@ -100,7 +113,7 @@ export function Row({
             className="pointer-events-none absolute top-0 -left-8 bottom-0 w-8"
             style={{ background: "linear-gradient(to right, transparent, var(--color-background))" }}
           />
-          {href ? (
+          {href && !wholeRowHref ? (
             <a
               href={href}
               target="_blank"
@@ -117,8 +130,9 @@ export function Row({
               {value ?? "case →"}
             </span>
           ) : (
-            // The row itself is the button when onSelect is set; a nested
-            // button here would be invalid HTML and a 14px tap target.
+            // The row itself is the interactive element (anchor or the
+            // onSelect button); a nested control here would be invalid HTML
+            // and a 14px tap target.
             <span className={cn("bg-background text-sm", muted ? "o-3" : "o-2")}>
               {value ?? "open ↗"}
             </span>
@@ -146,6 +160,14 @@ export function Row({
       <button type="button" onClick={onSelect} className={cn(shell, "w-full cursor-pointer text-left")}>
         {inner}
       </button>
+    );
+  }
+
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={shell}>
+        {inner}
+      </a>
     );
   }
   return <div className={shell}>{inner}</div>;

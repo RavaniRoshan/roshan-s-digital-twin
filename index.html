@@ -3,26 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <!--
-      Font loading. The stylesheet is fetched without blocking first paint
-      (`media="print"` then swapped to `all`), so the boot screen can draw while
-      the font CSS is still in flight; `display=swap` in the URL means text
-      renders in the fallback face rather than waiting. fonts.gstatic is
-      preconnected so the woff2 fetches do not pay a DNS + TLS round trip.
-      Without JS the noscript link loads it the ordinary, blocking way.
+      Font loading. Self-hosted latin subsets (public/fonts/fonts.css), so the
+      page makes no third-party request at runtime. The stylesheet is still
+      fetched without blocking first paint (`media="print"` then swapped to
+      `all`), so the boot screen can draw while the font CSS is in flight;
+      `font-display: swap` in the @font-face rules means text renders in the
+      fallback face rather than waiting. Without JS the noscript link loads
+      it the ordinary, blocking way.
     -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
+    <link rel="stylesheet" href="/fonts/fonts.css" media="print" onload="this.media='all'" />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      />
+      <link rel="stylesheet" href="/fonts/fonts.css" />
     </noscript>
     <!--
       The 3D signal glyph that sits above the fold. Declared as an image rather
@@ -334,21 +325,33 @@
         if (!boot) return;
         var start = performance.now();
         var done = false;
-        var reveal = setTimeout(function () {
-          boot.classList.add("is-visible");
-        }, 260);
+        // A repeat visit in the same tab session has already seen this screen;
+        // waiting out the reveal and hold again is pure latency.
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("rr:boot-seen") === "1";
+        } catch (e) {}
+        var reveal = setTimeout(
+          function () {
+            boot.classList.add("is-visible");
+          },
+          seen ? 0 : 260,
+        );
 
         window.__bootDone = function () {
           if (done) return;
           done = true;
           clearTimeout(reveal);
+          try {
+            sessionStorage.setItem("rr:boot-seen", "1");
+          } catch (e) {}
 
           if (!boot.classList.contains("is-visible")) {
             boot.remove();
             return;
           }
 
-          var hold = Math.max(0, 560 - (performance.now() - start));
+          var hold = Math.max(0, (seen ? 0 : 560) - (performance.now() - start));
           setTimeout(function () {
             boot.classList.add("is-done");
             setTimeout(function () {

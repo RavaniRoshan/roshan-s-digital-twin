@@ -12,8 +12,7 @@ import { SignalRow } from "@/components/Glyph";
 import { Logo } from "@/components/Logo";
 import { Animoji } from "@/components/Animoji";
 import { ResearchCard } from "@/components/Research";
-import { SpotifyDock } from "@/components/SpotifyDock";
-import { site, stats, type Track } from "@/content/site";
+import { site, stats, type Note, type Track } from "@/content/site";
 
 const GitHubActivity = lazy(() =>
   import("@/components/spaceui/github-activity").then((m) => ({ default: m.GitHubActivity })),
@@ -23,6 +22,35 @@ const BudgetDemo = lazy(() =>
   import("@/components/BudgetDemo").then((m) => ({ default: m.BudgetDemo })),
 );
 
+// Nothing plays until a rotation row is chosen, so the dock (and its motion
+// runtime) stays out of the first bundle entirely.
+const SpotifyDock = lazy(() =>
+  import("@/components/SpotifyDock").then((m) => ({ default: m.SpotifyDock })),
+);
+
+function NoteArticle({ n }: { n: Note }) {
+  return (
+    <article className="border-b py-3 last:border-b-0">
+      <div className="mb-1.5 flex items-baseline gap-3">
+        <time className="mono shrink-0 text-[0.625rem] o-3">{n.date}</time>
+        {n.href ? (
+          <a
+            href={n.href}
+            target="_blank"
+            rel="noreferrer"
+            className="flex-1 text-sm font-semibold underline-offset-4 transition-opacity hover:opacity-70 hover:underline"
+          >
+            {n.title}
+          </a>
+        ) : (
+          <h3 className="flex-1 text-sm font-semibold">{n.title}</h3>
+        )}
+      </div>
+      <p className="prose-measure text-sm leading-relaxed o-2">{n.body}</p>
+    </article>
+  );
+}
+
 const email = "ravaniroshansingh@gmail.com";
 
 /* Telemetry deck — horizontal snap carousel reusing the reference's card
@@ -31,6 +59,23 @@ const email = "ravaniroshansingh@gmail.com";
 function Deck() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
+  const [slideIdx, setSlideIdx] = useState(0);
+  const SLIDES = 4;
+
+  const onScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((child, i) => {
+      const dist = Math.abs((child as HTMLElement).offsetLeft - el.scrollLeft);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    setSlideIdx((prev) => (prev === best ? prev : best));
+  }, []);
 
   const measure = useCallback(() => {
     const el = trackRef.current;
@@ -62,7 +107,11 @@ function Deck() {
   return (
     <div className="relative">
       <div className="relative">
-        <div ref={trackRef} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto border-y">
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto border-y"
+        >
           <div
             className="flex w-[calc(100vw-2rem)] shrink-0 snap-start flex-col justify-between border-r p-3 sm:w-full"
             style={{ minHeight: 260 }}
@@ -155,13 +204,16 @@ function Deck() {
         )}
       </div>
 
-      <div className="flex">
+      <div className="flex items-center">
         <SquareControl label="Previous" onClick={() => nudge(-1)} disabled={edge.start}>
           <ArrowLeft className="size-4 o-2" />
         </SquareControl>
         <SquareControl label="Next" onClick={() => nudge(1)} disabled={edge.end}>
           <ArrowRight className="size-4 o-2" />
         </SquareControl>
+        <span aria-hidden className="mono ml-auto text-xs tabular-nums o-3">
+          {slideIdx + 1} / {SLIDES}
+        </span>
       </div>
     </div>
   );
@@ -260,6 +312,7 @@ export function Home() {
               label={s.codename}
               badge={s.status}
               value={s.language}
+              detail={s.tagline}
               to={`/s/${s.slug}`}
             />
           ))}
@@ -285,8 +338,36 @@ export function Home() {
         <Deck />
       </Block>
 
+      <Block id="build-log">
+        <SectionLabel n={6}>build log</SectionLabel>
+        <div className="border-t">
+          {site.timeline.map((e) => (
+            <article key={e.id} className="border-b py-3 last:border-b-0">
+              <div className="mb-1.5 flex items-baseline gap-3">
+                <time className="mono shrink-0 text-[0.625rem] o-3">{e.date}</time>
+                {e.href ? (
+                  <a
+                    href={e.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 text-sm font-semibold underline-offset-4 transition-opacity hover:opacity-70 hover:underline"
+                  >
+                    {e.title}
+                  </a>
+                ) : (
+                  <h3 className="flex-1 text-sm font-semibold">{e.title}</h3>
+                )}
+                <span className="mono shrink-0 text-[0.625rem] uppercase o-3">{e.status}</span>
+              </div>
+              <p className="prose-measure text-sm leading-relaxed o-2">{e.body}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-3 text-xs o-3">newest first — the same log the machine-readable twin carries</p>
+      </Block>
+
       <Block id="capabilities">
-        <SectionLabel n={6}>capabilities</SectionLabel>
+        <SectionLabel n={7}>capabilities</SectionLabel>
         <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
           {site.skills.map((track) => (
             <div key={track.track}>
@@ -320,7 +401,7 @@ export function Home() {
       </Block>
 
       <Block id="lab">
-        <SectionLabel n={7}>try it</SectionLabel>
+        <SectionLabel n={8}>try it</SectionLabel>
         <p className="prose-measure mb-3 text-sm leading-relaxed o-2">
           This is <code className="mono">backstop</code>&rsquo;s decision logic, running in your browser
           rather than described in a screenshot. Raise the failure rate and the breaker trips on four
@@ -337,33 +418,26 @@ export function Home() {
       </Block>
 
       <Block id="notes">
-        <SectionLabel n={8}>notes</SectionLabel>
+        <SectionLabel n={9}>notes</SectionLabel>
         <div className="border-t">
-          {site.notes.map((n) => (
-            <article key={n.id} className="border-b py-3 last:border-b-0">
-              <div className="mb-1.5 flex items-baseline gap-3">
-                <time className="mono shrink-0 text-[0.625rem] o-3">{n.date}</time>
-                {n.href ? (
-                  <a
-                    href={n.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex-1 text-sm font-semibold underline-offset-4 transition-opacity hover:opacity-70 hover:underline"
-                  >
-                    {n.title}
-                  </a>
-                ) : (
-                  <h3 className="flex-1 text-sm font-semibold">{n.title}</h3>
-                )}
-              </div>
-              <p className="prose-measure text-sm leading-relaxed o-2">{n.body}</p>
-            </article>
+          {site.notes.slice(0, 4).map((n) => (
+            <NoteArticle key={n.id} n={n} />
           ))}
+          {site.notes.length > 4 && (
+            <details>
+              <summary className="mono cursor-pointer py-3 text-xs tracking-[0.14em] uppercase transition-opacity hover:opacity-70 o-3">
+                earlier notes — {site.notes.length - 4} more
+              </summary>
+              {site.notes.slice(4).map((n) => (
+                <NoteArticle key={n.id} n={n} />
+              ))}
+            </details>
+          )}
         </div>
       </Block>
 
       <Block id="works">
-        <SectionLabel n={9}>also shipping</SectionLabel>
+        <SectionLabel n={10}>also shipping</SectionLabel>
         <div className="border-t">
           {site.activeRepos.map((r) => (
             <Row
@@ -371,17 +445,18 @@ export function Home() {
               label={r.slug}
               badge={r.language}
               value={r.license ?? "repo"}
+              detail={r.description}
               href={r.href}
             />
           ))}
         </div>
         <p className="mono mt-3 text-xs o-3">
-          real repositories, linked to source — descriptions are GitHub&rsquo;s own
+          real repositories, linked to source — tap a row to open it
         </p>
       </Block>
 
       <Block id="credentials">
-        <SectionLabel n={10}>credentials</SectionLabel>
+        <SectionLabel n={11}>credentials</SectionLabel>
         <div className="border-t">
           {site.credentials.map((c) => (
             <Row
@@ -413,7 +488,7 @@ export function Home() {
 
       {site.music.length > 0 && (
         <Block id="rotation">
-          <SectionLabel n={11}>rotation</SectionLabel>
+          <SectionLabel n={12}>rotation</SectionLabel>
           <div className="border-t">
             {site.music.map((t) => (
               <Row
@@ -442,7 +517,7 @@ export function Home() {
       )}
 
       <Block id="contact">
-        <SectionLabel n={12}>contact</SectionLabel>
+        <SectionLabel n={13}>contact</SectionLabel>
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={`mailto:${email}`}
@@ -485,7 +560,7 @@ export function Home() {
       </Block>
 
       <Block id="colophon">
-        <SectionLabel n={13}>colophon</SectionLabel>
+        <SectionLabel n={14}>colophon</SectionLabel>
         <dl className="space-y-2 text-sm">
           {[
             ["built with", "react 19 · vite · tailwind v4 · spaceui · motion"],
@@ -516,7 +591,9 @@ export function Home() {
           <ArrowUpRight className="ml-1 inline size-3" />
         </p>
       </Block>
-      <SpotifyDock track={playing} onClose={() => setPlaying(null)} />
+      <Suspense fallback={null}>
+        <SpotifyDock track={playing} onClose={() => setPlaying(null)} />
+      </Suspense>
     </Shell>
   );
 }

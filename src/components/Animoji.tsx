@@ -24,10 +24,6 @@ import { cn } from "@/lib/utils";
  * grapheme instead of being split into a base character and a stray selector.
  */
 const ART: Record<string, string> = {
-  "🏗️": "/emoji/build.webp",
-  "🧾": "/emoji/receipt.webp",
-  "🛡️": "/emoji/shield.webp",
-  "📊": "/emoji/chart.webp",
   "👋": "/emoji/wave.webp",
 };
 

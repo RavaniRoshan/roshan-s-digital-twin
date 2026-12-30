@@ -58,26 +58,32 @@ const DUPLICATES = [
 const SYSTEMS = [
   {
     repo: "refweir",
-    line: "Self-hosted Git forge for coding agents — HMAC-SHA256 capability leases that expire in an hour and cannot leave `refs/heads/agent/*`, smart-HTTP and SSH in one Go binary, 47 tests.",
+    slug: "refweir",
+    line: "Self-hosted Git forge for coding agents (v0.6.0) — HMAC-SHA256 capability leases that expire in an hour and cannot leave `refs/heads/agent/*`, Smart-HTTP and SSH in one Go binary, 50-agent concurrency benchmark (2.067 s p50, 0 SQLITE_BUSY).",
   },
   {
-    repo: "niki-agent",
-    line: "Rust terminal coding agent — eleven providers, an approval card in front of every mutation, sessions on disk, 1.8 ms cold start (Ryzen 7 4800H, mean of 20 runs after 5 warm-ups).",
+    repo: "niki",
+    slug: "niki-agent",
+    line: "Rust terminal coding agent (v2.9.0; v2.11.0-beta.2 pre-release) — eleven providers, Guarded Auto + F4 hunk steering, Niki Duo, `/goal` checks, sessions on disk, 1.8 ms cold start (Ryzen 7 4800H, mean of 20 runs after 5 warm-ups).",
   },
   {
-    repo: "openjck",
-    line: "Agent observability runtime — step traces, cost per step, loop detection and replay, published as one package on PyPI and npm.",
+    repo: "maintai",
+    slug: "maintai",
+    line: "Self-hostable runtime for autonomous SWE agents in Go — isolated bwrap/Podman/Docker execution under `--network=none`, counterfactual B/B+T/B+P+T verification, T01–T39 and `-race` suites across 15 packages.",
   },
   {
     repo: "backstop",
-    line: "In-process reliability layer for AI SDKs — token budgets, circuit breakers, backpressure; 0.07 ms p50 on the control path against an offline mock transport.",
+    slug: "backstop",
+    line: "In-process reliability layer for AI SDKs (v0.8.0) — token budgets, circuit breakers, backpressure, Agents SDK adapter, reconcile coverage; 0.07 ms p50 on the control path against an offline mock transport.",
   },
   {
     repo: "mini-llm-engine",
+    slug: "mini-llm-engine",
     line: "Small-model inference engine — paged KV cache at 86.9% utilisation on a synthetic fragmentation workload, continuous batching, GGUF, OpenAI-compatible serving.",
   },
   {
     repo: "divya",
+    slug: "divya",
     line: "Typed-decision market intelligence — 378 tests, 43 of 43 red-team cases fixed 15 defects, and a simpler engine that beat the recurrent loop (0.558 vs 0.508 at 8.5× cost).",
   },
 ];
@@ -125,7 +131,17 @@ const value = (name, fallback = "") => {
 
 async function status() {
   console.log(`canonical  ${CANONICAL}\n`);
-  const routes = ["/", "/s/refweir", "/s/niki-agent", "/s/openjck", "/s/backstop", "/s/mini-llm-engine", "/s/divya"];
+  const routes = [
+    "/",
+    "/work",
+    "/writing",
+    "/s/refweir",
+    "/s/niki-agent",
+    "/s/maintai",
+    "/s/backstop",
+    "/s/mini-llm-engine",
+    "/s/divya",
+  ];
   for (const route of routes) {
     const res = await head(`${CANONICAL}${route}`);
     const body = res.status === 200 ? await fetchText(`${CANONICAL}${route}`) : "";
@@ -260,8 +276,13 @@ function profileReadme() {
   // embed must survive --apply: the live README carries it and it is
   // regenerated daily by the profile repo's own workflow.
   const extra = [
+    `- **[agent-eval-audit](${GITHUB}/agent-eval-audit)** — Project Aperture (pinned on GitHub): empirical study of agent eval instability across 345 benchmark tasks (20,700 cells) and smoke-omission checker.`,
+    `- **[specdom](${GITHUB}/specdom)** — Local-first browser runtime for AI agents over raw CDP — semantic DOM diffs, shadow-tab speculation, Fetch mutation firewall (80.08% fewer tokens, 0 leaked mutations).`,
+    `- **[boundparse](${GITHUB}/boundparse)** — Resource-bounded Rust document extraction engine with Landlock ABI 7 + seccomp worker isolation and explicit provenance.`,
     `- **[undertow](${GITHUB}/undertow)** — Command-scoped syscall evidence tracer for local Linux builds — ptrace the command you chose, store normalised evidence in SQLite, and get candidate causes, never proven ones. v0.1.0.`,
     `- **[aeris](${GITHUB}/aeris)** — Independent web browser engine from scratch in Rust — parser, layout, JavaScript engine and sandboxed renderer, no Chromium/WebKit/Gecko/V8 inside; developer preview, loopback only until its online gate is met.`,
+    `- **[policyctl](${GITHUB}/policyctl)** — Provider-agnostic policy runtime for coding agents (pinned on GitHub) — deterministic enforcement via .policyctl.yml (@policyctl/cli v0.1.6).`,
+    `- **[skillproof](${GITHUB}/skillproof)** — Open registry of proof for agent skills (pinned on GitHub) — content-hash identity and capability manifest diffs.`,
   ].join("\n");
   const streak = `<div align="center">\n\n<img src="https://raw.githubusercontent.com/${USER}/${USER}/main/assets/streak.svg" alt="GitHub streak card — current and longest streak" width="100%" />\n\n</div>`;
   return `# Ravani Roshan
@@ -375,7 +396,7 @@ function profile() {
 
 function repos() {
   for (const s of SYSTEMS) {
-    console.log(`${s.repo}  →  ${CANONICAL}/s/${s.repo}`);
+    console.log(`${s.repo}  →  ${CANONICAL}/s/${s.slug ?? s.repo}`);
   }
   if (!arg("--apply")) {
     console.log("\ndry run. pass --apply to point each repository's homepage at its case page.");
@@ -384,7 +405,7 @@ function repos() {
   for (const s of SYSTEMS) {
     const res = run(
       "gh",
-      ["api", "--method", "PATCH", `repos/${USER}/${s.repo}`, "-f", `homepage=${CANONICAL}/s/${s.repo}`],
+      ["api", "--method", "PATCH", `repos/${USER}/${s.repo}`, "-f", `homepage=${CANONICAL}/s/${s.slug ?? s.repo}`],
       { allowFail: true },
     );
     console.log(`${s.repo}: ${res.status === 0 ? "homepage set" : "failed"}`);

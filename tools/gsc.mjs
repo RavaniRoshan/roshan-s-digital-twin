@@ -28,7 +28,17 @@ import { join } from "node:path";
 
 const SITE = "https://roshan-s-digital-twin.vercel.app/";
 const SITE_URL = encodeURIComponent(SITE);
-const ROUTES = ["/", "/s/refweir", "/s/niki-agent", "/s/openjck", "/s/backstop", "/s/mini-llm-engine", "/s/divya"];
+const ROUTES = [
+  "/",
+  "/work",
+  "/writing",
+  "/s/refweir",
+  "/s/niki-agent",
+  "/s/maintai",
+  "/s/backstop",
+  "/s/mini-llm-engine",
+  "/s/divya",
+];
 const SCOPE = "https://www.googleapis.com/auth/webmasters";
 const SCOPES = [SCOPE, "https://www.googleapis.com/auth/siteverification"].join(",");
 
@@ -297,8 +307,8 @@ if (!handler) {
   sitemaps [--submit]    list sitemaps, or submit ${SITE}sitemap.xml
   inspect <url> [--open] URL Inspection verdict; --open prints Request Indexing link
   analytics [--days 28]  top queries by clicks
-  indexnow               submit all seven URLs to Bing/Yandex (creates the key file once)
-  ui                     the sitemaps page and seven inspection links`);
+  indexnow               submit all nine URLs to Bing/Yandex (creates the key file once)
+  ui                     the sitemaps page and nine inspection links`);
   process.exit(command ? 1 : 0);
 }
 

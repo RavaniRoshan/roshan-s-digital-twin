@@ -21,7 +21,7 @@ OUT = ROOT / "public" / "og"
 SYSTEMS = [
     ("refweir", "refweir", "self-hosted git forge for coding agents", "Go", "Apache-2.0"),
     ("niki-agent", "niki", "terminal coding agent, one binary", "Rust", "MIT"),
-    ("openjck", "openjck", "agent observability runtime", "Python", "MIT"),
+    ("maintai", "maintai", "runtime for autonomous SWE agents", "Go", "Apache-2.0"),
     ("backstop", "backstop", "AI SDK reliability layer", "Python", "MIT"),
     ("mini-llm-engine", "mini-llm", "small-model serving, from scratch", "Python", "MIT"),
     ("divya", "divya", "typed-decision market intelligence", "Python", "Apache-2.0"),

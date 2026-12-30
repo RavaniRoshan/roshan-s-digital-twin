@@ -1,11 +1,15 @@
-﻿import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
+﻿import { Suspense, lazy } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, FileText, Github } from "lucide-react";
+import { AppIcon, WORDMARK } from "@/components/ProjectIcon";
 import { Block, Row, SectionLabel, StatusDot } from "@/components/Rows";
-import { AppIcon } from "@/components/ProjectIcon";
-import { WORDMARK } from "@/components/ProjectIcon";
 import { Shell } from "@/components/Shell";
 import { site } from "@/content/site";
 import { NotFound } from "./NotFound";
+
+const BudgetDemo = lazy(() =>
+  import("@/components/BudgetDemo").then((m) => ({ default: m.BudgetDemo })),
+);
 
 export function SystemPage() {
   const { slug } = useParams();
@@ -14,32 +18,35 @@ export function SystemPage() {
 
   const others = site.systems.filter((s) => s.slug !== system.slug);
   const i = site.systems.indexOf(system);
-  const prev = site.systems[(i - 1 + site.systems.length) % site.systems.length];
-  const next = site.systems[(i + 1) % site.systems.length];
+  const prev = site.systems[(i - 1 + site.systems.length) % site.systems.length]!;
+  const next = site.systems[(i + 1) % site.systems.length]!;
   const wordmark = WORDMARK[system.slug];
+  const relatedArticle = site.articles.find((a) => a.systemSlug === system.slug);
 
   return (
-    <Shell brandAsH1={false} nav={false}>
+    <Shell brandAsH1={false}>
       <Block id="case">
-        <Link
-          to="/"
-          className="mono inline-flex items-center gap-1.5 text-xs o-3 transition-colors hover:o-1"
-        >
-          <ArrowLeft className="size-3.5" /> rack
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <Link
+            to="/#systems"
+            className="mono inline-flex items-center gap-1.5 o-3 transition-colors hover:o-1"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> systems
+          </Link>
+          <Link to="/work" className="mono o-3 transition-colors hover:text-chroma hover:o-1">
+            all repositories
+          </Link>
+        </div>
 
         <div className="mt-6 flex items-start gap-4">
           <AppIcon slug={system.slug} size="lg" />
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight">{system.codename}</h1>
+            <h1 className="serif text-2xl leading-tight tracking-tight">{system.codename}</h1>
             <p className="mono text-xs o-3">{system.tagline}</p>
           </div>
         </div>
 
         {wordmark && (
-          // The real lockup from the repo. niki and backstop only ever shipped a
-          // wide wordmark, so it is used here at full column width rather than
-          // being shrunk into an unreadable square tile.
           <div className="mt-5 flex justify-center rounded-md border bg-card p-5">
             <img
               src={wordmark}
@@ -85,18 +92,18 @@ export function SystemPage() {
             href={system.href}
             target="_blank"
             rel="noreferrer"
-            className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+            className="flat inline-flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
           >
-            <Github className="size-3.5" /> source code
+            <Github className="size-3.5" aria-hidden="true" /> source code
           </a>
           {system.homepage && (
             <a
               href={system.homepage}
               target="_blank"
               rel="noreferrer"
-              className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+              className="flat inline-flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
             >
-              live demo <ArrowUpRight className="size-3.5" />
+              live site <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           )}
           {system.version && (
@@ -104,43 +111,23 @@ export function SystemPage() {
               href={`${system.href}/releases/latest`}
               target="_blank"
               rel="noreferrer"
-              className="glass flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+              className="flat inline-flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
             >
-              release {system.version} <ArrowUpRight className="size-3.5" />
+              release {system.version} <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           )}
+          <a
+            href={`/md/${system.slug}.md`}
+            className="flat inline-flex items-center gap-2 rounded px-3 py-2 text-sm transition-colors hover:border-chroma/50"
+          >
+            <FileText className="size-3.5" aria-hidden="true" /> markdown twin
+          </a>
         </div>
-      </Block>
-
-      <Block id="problem">
-        <SectionLabel>the problem</SectionLabel>
-        <p className="text-sm leading-relaxed o-2">{system.problem}</p>
-      </Block>
-
-      <Block id="approach">
-        <SectionLabel>the approach</SectionLabel>
-        <ul className="space-y-2.5">
-          {system.approach.map((a) => (
-            <li key={a} className="flex gap-3 text-sm leading-relaxed o-2">
-              <span className="text-chroma">→</span>
-              {a}
-            </li>
-          ))}
-        </ul>
-        <h3 className="mono mt-6 mb-2 text-xs tracking-[0.14em] o-3 uppercase">capabilities</h3>
-        <ul className="space-y-2.5">
-          {system.capabilities.map((c) => (
-            <li key={c} className="flex gap-3 text-sm leading-relaxed o-2">
-              <span className="text-chroma">→</span>
-              {c}
-            </li>
-          ))}
-        </ul>
       </Block>
 
       {system.proof && (
         <Block id="proof">
-          <SectionLabel>what is measured</SectionLabel>
+          <SectionLabel n={1}>what is measured</SectionLabel>
           <dl className="border-t pt-4">
             {[
               ["claim", system.proof.claim],
@@ -150,13 +137,85 @@ export function SystemPage() {
             ].map(([label, body]) => (
               <div
                 key={label}
-                className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 sm:grid-cols-[8rem_1fr]"
+                className="grid grid-cols-[6rem_1fr] gap-3 py-2 sm:grid-cols-[8rem_1fr]"
               >
                 <dt className="mono text-[0.625rem] tracking-[0.1em] uppercase o-3">{label}</dt>
                 <dd className="text-sm leading-relaxed o-2">{body}</dd>
               </div>
             ))}
           </dl>
+        </Block>
+      )}
+
+      <Block id="problem">
+        <SectionLabel n={system.proof ? 2 : 1}>the problem</SectionLabel>
+        <p className="prose-measure text-sm leading-relaxed o-2">{system.problem}</p>
+      </Block>
+
+      <Block id="approach">
+        <SectionLabel n={system.proof ? 3 : 2}>the approach</SectionLabel>
+        <ul className="space-y-2.5">
+          {system.approach.map((a) => (
+            <li key={a} className="flex gap-3 text-sm leading-relaxed o-2">
+              <span className="text-chroma" aria-hidden="true">
+                →
+              </span>
+              <span>{a}</span>
+            </li>
+          ))}
+        </ul>
+        <h3 className="mono mt-6 mb-2 text-xs tracking-[0.14em] uppercase o-3">capabilities</h3>
+        <ul className="space-y-2.5">
+          {system.capabilities.map((c) => (
+            <li key={c} className="flex gap-3 text-sm leading-relaxed o-2">
+              <span className="text-chroma" aria-hidden="true">
+                →
+              </span>
+              <span>{c}</span>
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      {system.slug === "backstop" && (
+        <Block id="demo">
+          <SectionLabel n={system.proof ? 4 : 3}>try the breaker</SectionLabel>
+          <p className="prose-measure mb-4 text-xs leading-relaxed o-2">
+            Client-side replica of backstop&apos;s in-process guard: advance calls or burst a
+            loop until either the token ceiling trips the circuit breaker or three consecutive
+            failures open it.
+          </p>
+          <Suspense
+            fallback={<div className="flat h-56 animate-pulse rounded p-4" aria-hidden="true" />}
+          >
+            <BudgetDemo />
+          </Suspense>
+        </Block>
+      )}
+
+      {relatedArticle && (
+        <Block id="related-writing">
+          <SectionLabel>related essay</SectionLabel>
+          <div className="border-y py-3">
+            <a
+              href={relatedArticle.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold transition-colors hover:text-chroma"
+            >
+              {relatedArticle.title}{" "}
+              <ArrowUpRight className="ml-0.5 inline size-3.5 o-3" aria-hidden="true" />
+            </a>
+            <p className="prose-measure mt-1 text-xs leading-relaxed o-2">
+              {relatedArticle.summary}
+            </p>
+            <Link
+              to="/writing"
+              className="mono mt-2 inline-block text-[0.6875rem] text-chroma hover:underline"
+            >
+              all essays &amp; notes →
+            </Link>
+          </div>
         </Block>
       )}
 
@@ -176,12 +235,12 @@ export function SystemPage() {
         </div>
         <nav className="mt-8 flex items-center justify-between gap-4 border-t pt-4">
           <Link to={`/s/${prev.slug}`} className="mono text-xs o-2 transition-colors hover:o-1">
-            <ArrowLeft className="mr-1 inline size-3.5" />
+            <ArrowLeft className="mr-1 inline size-3.5" aria-hidden="true" />
             {prev.codename}
           </Link>
           <Link to={`/s/${next.slug}`} className="mono text-xs o-2 transition-colors hover:o-1">
             {next.codename}
-            <ArrowUpRight className="ml-1 inline size-3.5" />
+            <ArrowUpRight className="ml-1 inline size-3.5" aria-hidden="true" />
           </Link>
         </nav>
       </Block>

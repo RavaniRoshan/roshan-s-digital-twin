@@ -48,16 +48,13 @@ const GLYPHS: Record<string, Glyph> = {
     ),
   },
 
-  // openjck — a trace: a spine of recorded steps with one raised decision.
-  openjck: {
-    name: "trace",
+  // maintai — sandboxed counterfactual verification: containment frame with check.
+  maintai: {
+    name: "verification sandbox",
     node: (
       <>
-        <path d="M3.5 12h17" {...stroke} />
-        <circle cx="6" cy="12" r="1.8" {...stroke} />
-        <circle cx="12" cy="12" r="1.8" {...stroke} />
-        <circle cx="18" cy="12" r="1.8" {...dot} />
-        <path d="M6 10.2V7h6" {...stroke} opacity="0.7" />
+        <path d="M12 3.2L19 6.5v5.3c0 4.3-2.9 7.8-7 9-4.1-1.2-7-4.7-7-9V6.5z" {...stroke} />
+        <path d="M9.2 12.2l2 2 3.8-4" {...stroke} />
       </>
     ),
   },

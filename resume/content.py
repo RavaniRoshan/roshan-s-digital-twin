@@ -2,13 +2,13 @@
 
 Every claim here is traceable to a repository, release, or registry entry:
 
-- Refweir: github.com/RavaniRoshan/refweir (Go, Apache-2.0, v0.6.0-beta),
-  README "Dual Transports", "Ephemeral Capability Leases", "Native MCP".
-- Niki Agent: github.com/RavaniRoshan/niki-agent (Rust, MIT, v2.9.0 released;
-  2.10 batch on main),
+- Refweir: github.com/RavaniRoshan/refweir (Go, Apache-2.0, v0.6.0),
+  README "Dual Transports", "Ephemeral Capability Leases", "Measured Concurrency Benchmarks".
+- Niki: github.com/RavaniRoshan/niki (Rust, MIT, v2.9.0 released;
+  v2.11.0-beta.2 pre-release),
   README "One binary, no runtime", eleven providers, 1.8 ms measured start.
-- OpenJCK: pypi.org/project/openjck and npmjs.com/package/openjck (0.3.3),
-  README guard config and protocol spec.
+- Maintai: github.com/RavaniRoshan/maintai (Go, Apache-2.0),
+  README counterfactual B/B+T/B+P+T verification in bwrap/Podman/Docker, T01-T39 -race.
 - backstop: github.com/RavaniRoshan/backstop (Python, MIT, v0.8.0),
   src/backstop/aimd.py, src/wedge/.
 - mini-llm-engine: github.com/RavaniRoshan/mini-llm-engine (Python, MIT),
@@ -28,7 +28,7 @@ CONTACT = (
 
 SUMMARY = (
     "Final-year Computer Science engineering student building agent infrastructure and LLM "
-    "systems - agent runtimes, capability leases, observability, reliability layers, and "
+    "systems - agent runtimes, capability leases, verification, reliability layers, and "
     "from-scratch inference serving. Seeking an AI systems internship."
 )
 
@@ -52,33 +52,30 @@ PROJECTS = [
         " - Self-Hosted Git Forge for Coding Agents | Go, SQLite, MCP, Git, Docker "
         "| Oct 2026 - Present",
         [
-            "Built a vendor-neutral Git forge for autonomous coding agents: smart-HTTP and "
-            "pure-Go SSH transports, HMAC-SHA256 capability leases, and per-agent ref isolation.",
-            "Shipped as one hermetic binary (embedded UI, SQLite WAL, CGO disabled) with native "
-            "MCP and an autonomous PR reviewer: AST analysis, secret detection, policy-gated "
-            "merges.",
+            "Built a vendor-neutral Git forge (v0.6.0) for coding agents: smart-HTTP and pure-Go "
+            "SSH transports, 1-hour HMAC-SHA256 leases, and agent ref isolation.",
+            "Shipped one hermetic binary (embedded UI, SQLite WAL, zero CGO) with native MCP, "
+            "Code Tour review, and 50-agent benchmarks (2.067 s p50, 0 SQLITE_BUSY).",
         ],
     ),
     (
-        "Niki Agent",
+        "Niki",
         " - Terminal Coding Agent | Rust, MCP, LLM Providers | Oct 2026 - Present",
         [
-            "Built a single-binary Rust coding agent (v2.9.0) with eleven providers, local "
-            "sessions, an MCP client (`niki mcp` management), .agents skills, and an approval "
-            "gate before every write; the 2.10 batch on main adds recall handoffs.",
+            "Built a single-binary Rust agent (v2.9.0; v2.11.0-beta.2) with eleven providers, "
+            "F4 hunk steering, /undo, Niki Duo, /goal checks, and Guarded Auto.",
             "Local-first throughout: credentials and trust store on disk, no telemetry, a "
             "measured 1.8 ms cold start, and sessions that replay from ~/.niki.",
         ],
     ),
     (
-        "OpenJCK",
-        " - Agent Observability and Reliability Runtime | Python, TypeScript, Next.js "
-        "| Mar 2026 - Present",
+        "Maintai",
+        " - Autonomous SWE Agent Runtime | Go, bwrap, SQLite, GitHub App | Dec 2026",
         [
-            "Built an observability runtime for agent systems: Python SDK instrumentation, "
-            "step-level traces, token and cost accounting, loop detection, and a dashboard.",
-            "Published on PyPI and npm (v0.3.3); the guard hard-stops on cost or step limits, "
-            "over a versioned trace protocol.",
+            "Built a self-hostable Go runtime running coding engines in isolated bwrap, "
+            "Podman, or Docker sandboxes.",
+            "Enforces writePaths allowlists and counterfactual B/B+T/B+P+T verification "
+            "(--network=none); T01-T39 -race suites and live GitHub App E2E pass.",
         ],
     ),
     (

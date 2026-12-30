@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { ControlPanel } from "@/components/ControlPanel";
 
 // Decorative layers (cursor-reactive gutters, film noise): pointer-events-none
@@ -9,6 +10,7 @@ const GutterField = lazy(() =>
 );
 const Noise = lazy(() => import("@/components/Noise").then((m) => ({ default: m.Noise })));
 import { site } from "@/content/site";
+import { cn } from "@/lib/utils";
 
 const ROLES = [
   "AI systems engineer",
@@ -17,15 +19,13 @@ const ROLES = [
   "developer tooling",
 ];
 
-/** The sections the nav links to. Order matches the page. */
+/** Site-wide primary navigation routes. Order matches reading flow. */
 const NAV = [
-  { id: "position", label: "position" },
-  { id: "rack", label: "rack" },
-  { id: "research", label: "research" },
-  { id: "build-log", label: "build log" },
-  { id: "capabilities", label: "capabilities" },
-  { id: "notes", label: "notes" },
-  { id: "contact", label: "contact" },
+  { to: "/", label: "overview", isActive: (p: string, h: string) => p === "/" && h !== "#contact" },
+  { to: "/#systems", label: "systems", isActive: (p: string) => p.startsWith("/s/") },
+  { to: "/work", label: "work", isActive: (p: string) => p === "/work" },
+  { to: "/writing", label: "writing", isActive: (p: string) => p === "/writing" },
+  { to: "/#contact", label: "contact", isActive: (p: string, h: string) => p === "/" && h === "#contact" },
 ];
 
 /**
@@ -139,27 +139,35 @@ function Availability() {
   );
 }
 
-/** Sticky section nav. Horizontal scroll under `sm`, no scrollbar. */
+/** Sticky site-wide nav. Horizontal scroll under `sm`, no scrollbar. */
 function Nav() {
+  const { pathname, hash } = useLocation();
   return (
     <nav
-      aria-label="Sections"
+      aria-label="Primary"
       className="sticky top-0 z-40 border-y bg-background/95 px-4 backdrop-blur-[2px]"
     >
       <div className="no-scrollbar flex items-center gap-0 overflow-x-auto">
-        {NAV.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            className="mono shrink-0 border-r px-3 py-2.5 text-[0.6875rem] tracking-[0.1em] uppercase transition-colors first:pl-0 hover:text-chroma"
-          >
-            {item.label}
-          </a>
-        ))}
+        {NAV.map((item) => {
+          const active = item.isActive(pathname, hash);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "mono shrink-0 border-r px-3 py-2.5 text-[0.6875rem] tracking-[0.1em] uppercase transition-colors first:pl-0 hover:text-chroma",
+                active ? "text-chroma" : "o-2",
+              )}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
         <a
           href={site.identity.resume}
           download
-          className="mono ml-auto shrink-0 py-2.5 pl-3 text-[0.6875rem] tracking-[0.1em] uppercase text-chroma transition-opacity hover:opacity-70"
+          className="mono ml-auto shrink-0 py-2.5 pl-3 text-[0.6875rem] tracking-[0.1em] uppercase text-chroma transition-opacity hover:opacity-75"
         >
           resume ↓
         </a>
@@ -170,33 +178,30 @@ function Nav() {
 
 function Footer() {
   return (
-    <footer className="mt-16 border-t text-sm">
-      <div className="flex flex-wrap items-stretch justify-between">
-        <a
-          href="#top"
-          className="px-4 py-4 font-semibold transition-opacity hover:o-2"
-        >
-          {new Date().getFullYear()}
+    <footer className="mt-16 border-t py-5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <a href="#top" className="o-3 transition-opacity hover:o-1">
+          {site.identity.name} · {new Date().getFullYear()}
         </a>
-        <div className="flex flex-wrap">
+        <div className="mono flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="https://github.com/RavaniRoshan/roshan-s-digital-twin"
+            target="_blank"
+            rel="noreferrer"
+            className="o-3 transition-colors hover:text-chroma hover:o-1"
+          >
+            source
+          </a>
+          <a href="/llms.txt" className="o-3 transition-colors hover:text-chroma hover:o-1">
+            llms.txt
+          </a>
           <a
             href={site.identity.resume}
             download
-            className="border-l px-4 py-4 text-chroma transition-opacity hover:opacity-70"
+            className="text-chroma transition-opacity hover:opacity-75"
           >
-            resume
+            resume ↓
           </a>
-          {site.identity.socials.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target={s.href.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
-              className="border-l px-4 py-4 transition-opacity hover:o-2"
-            >
-              <span className="o-2">{s.label}</span>
-            </a>
-          ))}
         </div>
       </div>
     </footer>

@@ -13,8 +13,8 @@
 
 const ORIGIN = (process.argv[2] || "https://roshan-s-digital-twin.vercel.app").replace(/\/$/, "");
 
-const SLUGS = ["refweir", "niki-agent", "openjck", "backstop", "mini-llm-engine", "divya"];
-const ROUTES = ["/", ...SLUGS.map((s) => `/s/${s}`)];
+const SLUGS = ["refweir", "niki-agent", "maintai", "backstop", "mini-llm-engine", "divya"];
+const ROUTES = ["/", "/work", "/writing", ...SLUGS.map((s) => `/s/${s}`)];
 
 const findings = [];
 const record = (severity, check, detail) => findings.push({ severity, check, detail });
@@ -116,8 +116,11 @@ async function main() {
     if (graph.length === 0) record("P1", "structured data", `${route} has no JSON-LD`);
     const types = new Set(graph.flatMap((g) => [...typesIn(g)]));
     if (!types.has("Person")) record("P1", "structured data", `${route} graph has no Person`);
-    if (route !== "/" && !types.has("SoftwareSourceCode")) {
+    if (route.startsWith("/s/") && !types.has("SoftwareSourceCode")) {
       record("P2", "structured data", `${route} graph has no SoftwareSourceCode`);
+    }
+    if ((route === "/work" || route === "/writing") && !types.has("CollectionPage")) {
+      record("P2", "structured data", `${route} graph has no CollectionPage`);
     }
 
     if (route !== "/") {
@@ -169,8 +172,13 @@ async function main() {
 
   const llms = await get("/llms.txt");
   if (llms.status !== 200) record("P2", "llms.txt", `/llms.txt returned ${llms.status}`);
-  else for (const slug of SLUGS) {
-    if (!llms.body.includes(`/s/${slug}`)) record("P2", "llms.txt", `llms.txt does not list ${slug}`);
+  else {
+    for (const extra of ["/work", "/writing"]) {
+      if (!llms.body.includes(extra)) record("P2", "llms.txt", `llms.txt does not list ${extra}`);
+    }
+    for (const slug of SLUGS) {
+      if (!llms.body.includes(`/s/${slug}`)) record("P2", "llms.txt", `llms.txt does not list ${slug}`);
+    }
   }
 
   for (const slug of SLUGS) {

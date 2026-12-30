@@ -25,6 +25,17 @@ function systemDoc(slug: string): string {
     ...(s.homepage ? [`- homepage: ${s.homepage}`] : []),
     `- page: ${origin}/s/${s.slug}`,
     "",
+    ...(s.proof
+      ? [
+          "## what is measured",
+          "",
+          `- claim: ${s.proof.claim}`,
+          `- measured: ${s.proof.measured}`,
+          `- reproduce: ${s.proof.reproduce}`,
+          ...(s.proof.limit ? [`- limit: ${s.proof.limit}`] : []),
+          "",
+        ]
+      : []),
     "## the problem",
     "",
     s.problem,
@@ -37,17 +48,6 @@ function systemDoc(slug: string): string {
     "",
     ...s.capabilities.map((c) => `- ${c}`),
     "",
-    ...(s.proof
-      ? [
-          "## what is measured",
-          "",
-          `- claim: ${s.proof.claim}`,
-          `- measured: ${s.proof.measured}`,
-          `- reproduce: ${s.proof.reproduce}`,
-          ...(s.proof.limit ? [`- limit: ${s.proof.limit}`] : []),
-          "",
-        ]
-      : []),
   ].join("\n");
 }
 
@@ -68,20 +68,21 @@ function fullDoc(): string {
     "",
     i.summary,
     "",
-    "## background",
-    "",
-    ...i.bio.map((p) => `${p}\n`),
     `> ${i.statement}`,
+    "",
+    "## deliverables",
+    "",
+    ...i.deliverables.map((d) => `- **${d.area}** — ${d.outcome} (${d.evidence})`),
     "",
     "## systems",
     "",
-    ...site.systems.map((s) => {
-      const a = s.approach;
-      return [
+    ...site.systems.map((s) =>
+      [
         `### ${s.codename} — ${s.tagline}`,
         "",
         s.summary,
         "",
+        `- highlight: ${s.highlight}`,
         `- status: ${s.status} · language: ${s.language} · runtime: ${s.runtime}`,
         ...(s.license ? [`- license: ${s.license}`] : []),
         `- topics: ${s.topics.join(", ")}`,
@@ -92,13 +93,13 @@ function fullDoc(): string {
         "**the problem.** " + s.problem,
         "",
         "**the approach.**",
-        ...a.map((x) => `- ${x}`),
+        ...s.approach.map((x) => `- ${x}`),
         "",
         "**capabilities.**",
         ...s.capabilities.map((c) => `- ${c}`),
         "",
-      ].join("\n");
-    }),
+      ].join("\n"),
+    ),
     "## research",
     "",
     ...site.research.flatMap((r) => [
@@ -117,10 +118,12 @@ function fullDoc(): string {
     ]),
     "## capabilities",
     "",
-    ...site.skills.map((t) => `### ${t.track}\n\n${t.items.map((x) => `- ${x.name} (${x.level})`).join("\n")}\n`),
+    ...site.skills.map(
+      (t) => `### ${t.track}\n\n${t.items.map((x) => `- ${x.name} (${x.level})`).join("\n")}\n`,
+    ),
     "## education",
     "",
-    ...site.education.map((e) => `- **${e.degree}**, ${e.institution} (${e.period})`),
+    ...site.education.map((e) => `- **${e.degree}**, ${e.institution} (${e.period}) — ${e.detail}`),
     "",
     "## repositories",
     "",
@@ -129,13 +132,23 @@ function fullDoc(): string {
         `- **${r.slug}** — ${r.description} ${r.language}${r.license ? `, ${r.license}` : ""}. [repo](${r.href})`,
     ),
     "",
+    "## published articles",
+    "",
+    ...site.articles.map(
+      (a) => `- [${a.title}](${a.href}) — ${a.summary} (case file: ${origin}/s/${a.systemSlug})`,
+    ),
+    "",
     "## notes",
     "",
-    ...site.notes.map((n) => `- **${n.date} — ${n.title}.** ${n.body}${n.href ? ` [source](${n.href})` : ""}`),
+    ...site.notes.map(
+      (n) => `- **${n.date} — ${n.title}.** ${n.body}${n.href ? ` [source](${n.href})` : ""}`,
+    ),
     "",
     "## credentials",
     "",
-    ...site.credentials.map((c) => `- ${c.title} — ${c.issuer}, ${c.issued}${c.href ? ` (${c.href})` : ""}`),
+    ...site.credentials.map(
+      (c) => `- ${c.title} — ${c.issuer}, ${c.issued}${c.href ? ` (${c.href})` : ""}`,
+    ),
     "",
     "## build log",
     "",
@@ -157,14 +170,15 @@ function indexDoc(): string {
     "",
     i.summary,
     "",
-    "Single-column personal site. Agent runtimes, sandboxing, capability leases,",
-    "token budgets, observability, and LLM serving.",
+    "Agent runtimes, capability leases, token budgets, observability, and LLM serving.",
     "",
     `- [Resume](${origin}/resume.pdf) — one page, PDF`,
     "",
     "## pages",
     "",
-    `- [${origin}/](${origin}/) — index: position, rack, telemetry, capabilities, credentials, contact`,
+    `- [${origin}/](${origin}/) — hiring brief: position, deliverables, 6 systems, research, selected work, capabilities, contact`,
+    `- [${origin}/work](${origin}/work) — archive: all ${site.activeRepos.length} repositories, build log, commit activity`,
+    `- [${origin}/writing](${origin}/writing) — writing: ${site.articles.length} dev.to articles and ${site.notes.length} engineering notes`,
     ...site.systems.map(
       (s) => `- [${origin}/s/${s.slug}](${origin}/s/${s.slug}) — ${s.codename}: ${s.tagline} (${s.status})`,
     ),
@@ -172,14 +186,18 @@ function indexDoc(): string {
     "## markdown",
     "",
     "- Full text: [/llms-full.txt](/llms-full.txt)",
-    ...site.systems.map((s) => `- ${s.codename}: [/${`md/${s.slug}.md`}](/md/${s.slug}.md)`),
+    ...site.systems.map((s) => `- ${s.codename}: [/md/${s.slug}.md](/md/${s.slug}.md)`),
     "",
     "## systems",
     "",
     ...site.systems.map(
       (s) =>
-        `- **${s.codename}** — ${s.tagline}. ${s.language}, ${s.runtime}, ${s.status}. [repo](${s.href})${s.homepage ? ` · [live](${s.homepage})` : ""}`,
+        `- **${s.codename}** — ${s.tagline}. ${s.highlight}. ${s.language}, ${s.runtime}, ${s.status}. [repo](${s.href})${s.homepage ? ` · [live](${s.homepage})` : ""}`,
     ),
+    "",
+    "## articles",
+    "",
+    ...site.articles.map((a) => `- [${a.title}](${a.href}) — ${a.summary}`),
     "",
     "## repositories",
     "",
@@ -204,26 +222,23 @@ export function llmsPlugin() {
   return {
     name: "rr-llms-files",
     apply: "build" as const,
-    generateBundle(this: { emitFile: (f: { type: "asset"; fileName: string; source: string }) => void }) {
-      // No `lastmod`: it was stamped from the build clock, so it moved on every
-      // deploy whether or not a word changed, and Google discounts a lastmod
-      // that has no content behind it.
+    generateBundle(this: {
+      emitFile: (f: { type: "asset"; fileName: string; source: string }) => void;
+    }) {
+      // No `lastmod`: avoid clock-driven build stamps with no real edit delta.
       const urls = [
         { loc: `${origin}/`, priority: "1.0" },
+        { loc: `${origin}/work`, priority: "0.9" },
+        { loc: `${origin}/writing`, priority: "0.9" },
         ...site.systems.map((s) => ({ loc: `${origin}/s/${s.slug}`, priority: "0.8" })),
       ];
       const files: Record<string, string> = {
         "llms.txt": indexDoc(),
         "llms-full.txt": fullDoc(),
-        // Emitted from the same origin constant the llms docs use, so the two
-        // cannot drift apart.
         "sitemap.xml": [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...urls.map(
-            (u) =>
-              `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`,
-          ),
+          ...urls.map((u) => `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`),
           "</urlset>",
         ].join("\n"),
       };

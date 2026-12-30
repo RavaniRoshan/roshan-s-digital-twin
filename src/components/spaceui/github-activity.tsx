@@ -1,8 +1,5 @@
 import * as React from 'react'
-import { Badge } from '@/components/spaceui/badge-squircle'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
-import { logger } from '@/utils/logger'
 
 export type GitHubActivityShape = 'square' | 'rounded' | 'circle'
 
@@ -384,11 +381,10 @@ export function useGitHubActivity(inputTarget?: string, initialData?: Contributi
           setData(transformed)
           setLoading(false)
         }
-      } catch (err: any) {
-        if (err.name === 'AbortError') return
-        logger.warn(`[GitHubActivity] Could not fetch activity for ${cacheKey}:`, err)
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return
         if (isMounted) {
-          setError(err)
+          setError(err instanceof Error ? err : new Error('Failed to load activity'))
           setLoading(false)
         }
       }
@@ -462,10 +458,7 @@ export function GitHubActivity({
 
   React.useEffect(() => {
     if (scrollAreaRef.current) {
-      const viewport = scrollAreaRef.current.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')
-      if (viewport) {
-        viewport.scrollLeft = viewport.scrollWidth
-      }
+      scrollAreaRef.current.scrollLeft = scrollAreaRef.current.scrollWidth
     }
   }, [finalContributions])
 
@@ -487,16 +480,15 @@ export function GitHubActivity({
       {showHeader && (
         <div className="relative z-20 mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Badge
+            <span
               className={cn(
-                'aspect-square capitalize text-xs font-medium bg-[#8e8eff] size-max text-primary-foreground!',
+                'inline-flex aspect-square items-center justify-center p-1.5 text-xs font-medium bg-[#8e8eff] text-primary-foreground!',
                 shapeClasses.badge,
               )}
-              size="sm"
-              square={shape === 'circle'}
+              aria-hidden="true"
             >
-              <GithubIcon size={32} />
-            </Badge>
+              <GithubIcon size={24} />
+            </span>
             <div>
               {profileUrl ? (
                 <a
@@ -532,16 +524,10 @@ export function GitHubActivity({
           {finalContributions.totalContributions.toLocaleString()} contributions in the past 52 weeks.
           The squares are a decorative rendering of that count.
         </p>
-        {/* Mobile view with horizontal ScrollArea */}
+        {/* Mobile view with native horizontal scroll */}
         <div className="md:hidden w-full min-w-0">
-          <ScrollArea
-            ref={scrollAreaRef}
-            scrollFade
-            scrollbarGutter
-            clampContentMinWidth={false}
-            className="w-full min-w-0"
-          >
-            <div className="w-fit pb-1">
+          <div ref={scrollAreaRef} className="no-scrollbar w-full min-w-0 overflow-x-auto pb-1">
+            <div className="w-fit">
               <div className="mb-1 flex text-[10px] text-muted-foreground" style={{ paddingLeft: '28px' }}>
                 <div className="flex" style={{ gap: '2px' }}>
                   {finalContributions.weeks.map((_week, weekIndex) => {
@@ -603,7 +589,7 @@ export function GitHubActivity({
                 </div>
               </div>
             </div>
-          </ScrollArea>
+          </div>
         </div>
 
         {/* Desktop view (md and up): No scrollbar, full proportional responsive width */}

@@ -5,6 +5,13 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/s/openjck",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ],
   "crons": [
     {
       "path": "/api/streak-tick",

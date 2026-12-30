@@ -1,7 +1,7 @@
 # roshan-s-digital-twin v3
 
 Personal site for Ravani Roshan — AI systems engineer. Instrument-cluster HUD on
-the SpaceUI stack (React 19 + Base UI + Tailwind v4 + Motion).
+React 19 + Tailwind v4 with zero heavy UI/motion runtime dependencies.
 
 Live: <https://roshan-s-digital-twin.vercel.app>
 
@@ -53,16 +53,18 @@ staying green or sky.
 
 | route | purpose |
 |---|---|
-| `/` | single column: position, rack, research, index, telemetry, capabilities, try it, notes, also shipping, credentials, rotation, contact, colophon |
-| `/s/:slug` | case file — problem, approach, capabilities, links |
+| `/` | hiring brief: position & deliverables, six flagship systems (`IconGrid` + proof highlights), research, selected work preview, capabilities & education, contact |
+| `/work` | filterable archive of recent public repositories, 6 GitHub pins, chronological build log, and 52-week GitHub activity heatmap |
+| `/writing` | published `dev.to` essays linked to case files plus dated engineering notes |
+| `/s/:slug` | deep case file — measured proof first, problem, approach, capabilities, links, and interactive breaker demo on `/s/backstop` |
 
 Each route is a real file. At the end of every build `meta-pages.ts` stamps
-`dist/s/<slug>.html` and `dist/404.html` from the built shell, so the bytes the
-server returns already carry that route's title, canonical, Open Graph and
-JSON-LD. `cleanUrls` serves `/s/<slug>` from the matching file; unknown slugs
-return a 404 instead of the app with a 200. `src/lib/meta.ts` is the one
-description of every head — the plugin and `Seo` both read it, so the served and
-hydrated heads cannot disagree.
+`dist/work.html`, `dist/writing.html`, `dist/s/<slug>.html`, `dist/index.html`,
+and `dist/404.html` with route metadata and semantic `<main>` fallback HTML, so
+crawlers and link unfurlers see complete content before hydration. `cleanUrls`
+serves `/work`, `/writing`, and `/s/<slug>` directly; unknown slugs return `404`
+with `noindex`. `src/lib/meta.ts` is the single metadata definition read by both
+the build plugin and `Seo`.
 
 `index.html` also carries the boot screen: an inline aperture, monogram and
 cycling status line that paints before the bundle. It fades in at 260 ms, so a
@@ -78,7 +80,7 @@ suppress it — their anchors do not exist there.
 ## content model
 
 `src/content/site.ts` is the single source: identity, availability, six systems,
-one research entry, nine further repositories, notes, timeline, skills,
+one research entry, recent public repositories, notes, timeline, skills,
 credentials, music, education.
 
 `llms.ts` reads the same module and emits, at build time:
@@ -112,18 +114,16 @@ asserts one page, margins, fonts, six rules, and no overlapping spans. See
 
 ## stack
 
-- React 19 · TypeScript · Vite 6
+- React 19 · TypeScript · Vite 6 · React Router v7
 - Tailwind CSS v4 — CSS-first tokens in `src/index.css`
-- SpaceUI registry via shadcn CLI (`@spaceui` namespace in `components.json`)
-- React Router v7 · Motion
+- `lucide-react` icons + custom zero-dependency React/rAF primitives (`GutterField`, `ControlPanel`, `CopyButton`)
 
 ## motion
 
-Purposeful only: the proxied gutter field (desktop, deferred to idle), one blur
-reveal per block, hover/focus transitions, and a pulsing live dot. The decorative
-marquee and the per-cell heatmap transitions are gone — they were the largest
-source of animated elements and carried no state. Everything is
-`transform`/`opacity`, and `prefers-reduced-motion: reduce` disables it all.
+Purposeful only: native `requestAnimationFrame` cursor proximity grid in the outer
+gutters (`GutterField`, deferred to idle on desktop), CSS word-reveal (`BlurRevealText`),
+hover/focus transitions, and a pulsing live dot. Everything uses `transform`/`opacity`/`clip-path`,
+and `prefers-reduced-motion: reduce` disables it cleanly.
 
 ## local development
 

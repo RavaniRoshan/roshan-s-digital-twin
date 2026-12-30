@@ -16,6 +16,8 @@ export interface SystemNode {
   slug: string;
   codename: string;
   tagline: string;
+  /** One-line measured proof clause rendered on index listings. */
+  highlight: string;
   summary: string;
   role: string;
   language: string;
@@ -66,23 +68,19 @@ export interface SkillMatrix {
   items: { name: string; logo?: LogoId; level: "core" | "proficient" | "working" }[];
 }
 
-/**
- * One row in the rotation section.
- *
- * Deliberately static. Spotify's top-tracks endpoint needs a registered client
- * id plus a user OAuth refresh token, and this is a static Vite bundle with no
- * server to hold either — anything embedded here would be readable by anyone who
- * views source. The canonical URL and cover art are resolved once through
- * Spotify's public oEmbed endpoint, which needs no key, and the art is committed
- * locally so the page makes no third-party request at runtime.
- */
-export interface Track {
+export interface Deliverable {
+  area: string;
+  outcome: string;
+  evidence: string;
+}
+
+export interface Article {
+  id: string;
   title: string;
-  artist: string;
-  /** Canonical open.spotify.com track URL. */
-  url: string;
-  /** Cover art, committed under public/music. */
-  art: string;
+  summary: string;
+  systemSlug: "refweir" | "niki-agent" | "maintai" | "backstop" | "mini-llm-engine" | "divya";
+  tags: string[];
+  href: string;
 }
 
 /** A public repository outside the six featured systems. */
@@ -92,14 +90,6 @@ export interface ActiveRepo {
   language: string;
   license?: string;
   href: string;
-}
-
-/** A public GitHub achievement, verifiable from the profile. */
-export interface Achievement {
-  id: string;
-  label: string;
-  count: number;
-  detail: string;
 }
 
 /** A dated note. */
@@ -184,6 +174,23 @@ export const site = {
     ],
     statement:
       "Reliability and containment are first-class features. A swarm of agents should never become a very confident expense report.",
+    deliverables: [
+      {
+        area: "runtimes & containment",
+        outcome: "Expiring capability leases, sandbox isolation, and explicit approval gates before mutating files or pushing refs.",
+        evidence: "refweir · niki · maintai",
+      },
+      {
+        area: "reliability & verification",
+        outcome: "In-process token budgets, circuit breakers, syscall traces, and counterfactual pass/fail checks that block bad merges.",
+        evidence: "backstop · agent-eval-audit · policyctl",
+      },
+      {
+        area: "serving & routing",
+        outcome: "Paged KV cache, continuous batching, and SLO-bounded routing tested against latency and carbon cost.",
+        evidence: "mini-llm · t1-carbon-routing",
+      },
+    ] satisfies Deliverable[],
     resume: "/resume.pdf",
     socials: [
       { label: "github", handle: "RavaniRoshan", href: "https://github.com/RavaniRoshan" },
@@ -216,7 +223,7 @@ export const site = {
     items: [
       {
         label: "building",
-        body: "aeris's developer preview and undertow's first release, alongside refweir's leases and the IC2E manuscript on carbon-aware routing.",
+        body: "maintai's counterfactual verification runtime, refweir v0.6.0, and niki's 2.11 beta, alongside specdom, boundparse, and the IC2E manuscript.",
       },
       {
         label: "last failure",
@@ -231,16 +238,56 @@ export const site = {
   },
 
   /**
-   * GitHub achievements, verified from the profile. Cheap to earn, but public,
-   * dated and attributable, which is why they earn a place and star counts
-   * deliberately do not.
+   * Published technical writing on dev.to with canonical back-links to system case files.
    */
-  signals: [
-    { id: "pull-shark", label: "Pull Shark", count: 3, detail: "merged pull requests" },
-    { id: "pair-extraordinaire", label: "Pair Extraordinaire", count: 3, detail: "co-authored commits" },
-    { id: "yolo", label: "YOLO", count: 1, detail: "PR merged without review" },
-    { id: "quickdraw", label: "Quickdraw", count: 1, detail: "issue closed within five minutes" },
-  ],
+  articles: [
+    {
+      id: "capability-leases-for-agents",
+      title: "What a capability lease buys you when the client is an agent",
+      summary:
+        "Why expiring HMAC capability leases replace long-lived PATs when an autonomous agent writes branches.",
+      systemSlug: "refweir",
+      tags: ["git", "ai", "security", "go"],
+      href: "https://dev.to/roshan_ravanisingh_41e23/what-a-capability-lease-buys-you-when-the-client-is-an-agent-mcc",
+    },
+    {
+      id: "agent-loop-financial-instrument",
+      title: "Your agent loop is a financial instrument",
+      summary:
+        "Why token budgets, backpressure, and circuit breakers belong inside the agent process rather than in a proxy.",
+      systemSlug: "backstop",
+      tags: ["ai", "python", "reliability", "llm"],
+      href: "https://dev.to/roshan_ravanisingh_41e23/your-agent-loop-is-a-financial-instrument-17k7",
+    },
+    {
+      id: "kv-cache-utilisation",
+      title: "What 86.9% KV cache utilisation actually means",
+      summary:
+        "Rebuilding paged KV cache, continuous batching, and prefix sharing from nano-vLLM and checking GGUF dequantization parity.",
+      systemSlug: "mini-llm-engine",
+      tags: ["llm", "inference", "python", "cuda"],
+      href: "https://dev.to/roshan_ravanisingh_41e23/what-869-kv-cache-utilisation-actually-means-35e5",
+    },
+    {
+      id: "simpler-system-won",
+      title: "The simpler system won, and I published the loss",
+      summary:
+        "Why a typed System-1 engine beat an 8.5× costlier recurrent loop (0.558 vs 0.508 accuracy) and why the negative result stays visible.",
+      systemSlug: "divya",
+      tags: ["ai", "evaluation", "python", "testing"],
+      href: "https://dev.to/roshan_ravanisingh_41e23/the-simpler-system-won-and-i-published-the-loss-124o",
+    },
+  ] satisfies Article[],
+
+  /** Six standout non-rack repositories highlighted on `/` before linking to `/work`. */
+  featuredRepoSlugs: [
+    "agent-eval-audit",
+    "specdom",
+    "boundparse",
+    "undertow",
+    "policyctl",
+    "skillproof",
+  ] as const,
 
   /**
    * One manuscript, with the repository's own venue claim and its own limits.
@@ -278,6 +325,34 @@ export const site = {
    */
   notes: [
     {
+      id: "n9",
+      date: "DEC 2026",
+      title: "Coding engines should never grade their own patches",
+      body: "Maintai separates untrusted issue intake and model execution from counterfactual verification and PR delivery. A fix only reaches review-ready (V3) when an independent verifier proves the extracted witness test fails on the base commit and passes alongside the patch with the baseline suite intact under --network=none.",
+      href: "https://github.com/RavaniRoshan/maintai",
+    },
+    {
+      id: "n10",
+      date: "DEC 2026",
+      title: "When historical instability fails to beat a simpler baseline, close the bet",
+      body: "Project Aperture (agent-eval-audit) tested whether historical mixing across 345 benchmark tasks (20,700 outcome cells) outperforms first-result failure or recent-pair selection under a fixed repeat budget. The paired difference intervals against both simple rules included zero (+1.16 [-1.64, 3.89]), so product work stopped and the reproducible dataset stays published.",
+      href: "https://github.com/RavaniRoshan/agent-eval-audit",
+    },
+    {
+      id: "n11",
+      date: "DEC 2026",
+      title: "Speculative browser actions need a mutation firewall before the network",
+      body: "SpecDOM compiles live pages into append-only semantic DOM diffs and runs predicted read-only steps ahead of time in isolated shadow tabs over raw CDP, while a Fetch firewall fails every POST, PUT, PATCH or DELETE. Across five offline SPAs on local headless Chromium that cut prompt tokens by 80.08% and p50 action latency by 55 ms with zero leaked mutations.",
+      href: "https://github.com/RavaniRoshan/specdom",
+    },
+    {
+      id: "n12",
+      date: "DEC 2026",
+      title: "Document extraction should name its limits and run inside a sandbox",
+      body: "BoundParse isolates PDF, Office, email, archive and image parsing behind Linux Landlock ABI 7, seccomp and network namespaces, returning explicit provenance and completeness status instead of best-effort silent truncation.",
+      href: "https://github.com/RavaniRoshan/boundparse",
+    },
+    {
       id: "n6",
       date: "DEC 2026",
       title: "Evidence, not enforcement, is what a build tracer should sell",
@@ -306,13 +381,6 @@ export const site = {
       href: "https://github.com/RavaniRoshan/refweir",
     },
     {
-      id: "n2",
-      date: "SEP 2026",
-      title: "An architecture rule that only ever ratchets forward",
-      body: "Most architecture-as-code tooling fails because it treats a violation as a fact rather than a direction. archguard encodes the rule as monotonic: a rule can get stricter over time and never loosens, so a codebase cannot quietly trade its structure back.",
-      href: "https://github.com/RavaniRoshan/archguard",
-    },
-    {
       id: "n3",
       date: "SEP 2026",
       title: "Reproducing an architecture is how you learn it",
@@ -338,69 +406,95 @@ export const site = {
   /**
    * The rest of the public work: real repositories, descriptions taken from
    * GitHub, one line each. The six systems get full case pages because they are
-   * the ones worth explaining; these are listed because hiding them would
-   * understate the volume of real work.
+   * the ones worth explaining; these list fresh work from the last three months
+   * newest-first, plus the older GitHub-pinned policy/skill registries.
    */
   activeRepos: [
     {
-      slug: "policyctl",
-      description: "Provider-agnostic policy runtime: deterministic enforcement between an agent and the code it wants to change.",
-      language: "TypeScript",
-      license: "MIT",
-      href: "https://github.com/RavaniRoshan/policyctl",
-    },
-    {
-      slug: "skillproof",
-      description: "Open registry where agent skills publish verifiable proof of what they actually execute.",
-      language: "TypeScript",
-      license: "MIT",
-      href: "https://github.com/RavaniRoshan/skillproof",
-    },
-    {
-      slug: "phantom",
-      description: "Background-mode computer-use agent for Windows; automates without taking over the desktop.",
+      slug: "termview",
+      description: "Cross-platform terminal image viewer and agent preview tool: detects terminal capability (~2 ms), renders Kitty or half-block graphics, and degrades to structured JSON metadata in pipes (~2.1 MB stripped binary).",
       language: "Rust",
-      license: "Apache-2.0",
-      href: "https://github.com/RavaniRoshan/phantom",
+      license: "MIT OR Apache-2.0",
+      href: "https://github.com/RavaniRoshan/termview",
     },
     {
-      slug: "veloce",
-      description: "Terminal-UI meta-framework: router, declarative views, taffy flexbox, crash-resilient runtime. On crates.io.",
+      slug: "obsidian-music-tui",
+      description: "Keyboard-driven terminal music player for Linux and WSL powered by mpv IPC: local library, YouTube Music search, ranked lossless sources, synced lyrics, 15-band EQ/DSP, and MPRIS (v1.0.0, M0–M9).",
       language: "Rust",
-      license: "Apache-2.0",
-      href: "https://github.com/RavaniRoshan/veloce",
+      license: "GPL-3.0",
+      href: "https://github.com/RavaniRoshan/obsidian-music-tui",
     },
     {
-      slug: "niko",
-      description: "Dependabot for API contracts: a monorepo SaaS, a CLI, and a GitHub App.",
-      language: "TypeScript",
-      license: "Apache-2.0",
-      href: "https://github.com/RavaniRoshan/niko",
+      slug: "vestigium",
+      description: "Local Rust CLI (v0.1.0, 61 tests) that captures source and target GitHub Actions Linux builds, proposes a minimal runs-on workflow diff, verifies checksummed outputs, and writes a static HTML report.",
+      language: "Rust",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/vestigium",
     },
     {
-      slug: "gawah",
-      description: "Offline-capable Hindi and English proof-of-work ledger for daily-wage workers; hash-chained, no backend.",
-      language: "JavaScript",
-      href: "https://github.com/RavaniRoshan/Gawah",
-    },
-    {
-      slug: "then-cli",
-      description: "Local bookmark archaeology: joins Chromium bookmarks with history, checks links, renders a private report.",
-      language: "TypeScript",
-      href: "https://github.com/RavaniRoshan/then-cli",
-    },
-    {
-      slug: "winscript-mcp",
-      description: "Windows automation as an MCP server: 59 tools over UI Automation, COM, Win32, and OCR fallback.",
+      slug: "agent-upgrade-check",
+      description: "Research snapshot and local reproduction kit on version-skew failures across coding agents, model gateways, SGLang (v0.5.16 vs v0.5.23), and MCP integrations (14 releases, 180 local sessions, 42 tool results).",
       language: "Python",
-      license: "MIT",
-      href: "https://github.com/RavaniRoshan/winscript-mcp",
+      href: "https://github.com/RavaniRoshan/agent-upgrade-check",
     },
     {
-      slug: "siteproof",
-      description: "Evidence management and progress-billing workflow for construction claims.",
+      slug: "agent-eval-audit",
+      description: "Project Aperture (pinned on GitHub): empirical study of agent evaluation instability and repeat allocation across 345 benchmark tasks (20,700 cells), plus audit.py smoke-omission utility. Byte-identical stdlib reproduction.",
+      language: "Python",
+      href: "https://github.com/RavaniRoshan/agent-eval-audit",
+    },
+    {
+      slug: "skillshelf",
+      description: "Personal shelf for agent skills from skills.sh: tracks metadata and SKILL.md, stores verdicts and notes, compares up to four skills, estimates token budget, and imports skills-lock.json v2.",
       language: "TypeScript",
-      href: "https://github.com/RavaniRoshan/siteproof",
+      href: "https://github.com/RavaniRoshan/skillshelf",
+    },
+    {
+      slug: "maxcode",
+      description: "Terminal coding agent that separates doing the work from declaring it done: a planner splits the task, a worker edits, and the repository's own checks must pass before a step closes. v0.1.0-alpha.1, live on local Ollama logs.",
+      language: "Python",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/maxcode",
+    },
+    {
+      slug: "octascope",
+      description: "Local-first AI analytics studio over the released OSSInsight GitHub dataset using DuckDB-WASM and BYOK LLMs behind a read-only SQL guard (40/40 golden SQL queries, 55 studio tests).",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/octascope",
+    },
+    {
+      slug: "specdom",
+      description: "Local-first browser runtime for AI agents over raw CDP: append-only semantic DOM diffs, speculative shadow-tab actions, and a Fetch mutation firewall (80.08% fewer tokens, 55 ms faster p50, 0 leaked mutations across 5 SPAs).",
+      language: "TypeScript",
+      href: "https://github.com/RavaniRoshan/specdom",
+    },
+    {
+      slug: "axiom-harness",
+      description: "Plan-verify-repair agent harness with deterministic cross-source verification across planner, worker, and verifier roles (PLE hackathon entry; discloses dev-model substitution and 0.000 local baseline).",
+      language: "Python",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/axiom-harness",
+    },
+    {
+      slug: "cutline",
+      description: "Local-first art direction and motion design assistant for coding agents (14 MCP tools, CLI, browser review loop): composes two studies and compiles DESIGN.md, tokens, timelines, and previews (197 Python tests).",
+      language: "Python",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/cutline",
+    },
+    {
+      slug: "agent-overflow",
+      description: "Execution-verified failure and patch registry for coding agents over REST and MCP: repro must fail on pinned base files and pass deterministically across two runs before publishing (10/10 lexical hit@1/hit@3).",
+      language: "TypeScript",
+      href: "https://github.com/RavaniRoshan/agent-overflow",
+    },
+    {
+      slug: "boundparse",
+      description: "Resource-bounded Rust document extraction engine (PDF, Office, EML, archives, images) with explicit provenance, completeness status, HTTP service, console UI, and Landlock ABI 7 + seccomp worker isolation (53+ workspace tests).",
+      language: "Rust",
+      license: "MIT OR Apache-2.0",
+      href: "https://github.com/RavaniRoshan/boundparse",
     },
     {
       slug: "aeris",
@@ -423,11 +517,11 @@ export const site = {
       href: "https://github.com/RavaniRoshan/effectspec-alpha",
     },
     {
-      slug: "maxcode",
-      description: "Terminal coding agent that separates doing the work from declaring it done: a planner splits the task, a worker edits, and the repository's own checks must pass before a step closes. v0.1.0-alpha.1, live on local Ollama logs.",
-      language: "Python",
-      license: "Apache-2.0",
-      href: "https://github.com/RavaniRoshan/maxcode",
+      slug: "ghost-notch",
+      description: "Cloak pattern checker: walks a printed seam, measures where the notch drifts from target size in millimetres, proposes one notch move, and prints a correction slip at actual size. Everything runs in the browser.",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/ghost-notch",
     },
     {
       slug: "claude-code-ecosystem-guide",
@@ -436,17 +530,36 @@ export const site = {
       href: "https://github.com/RavaniRoshan/claude-code-ecosystem-guide",
     },
     {
-      slug: "ghost-notch",
-      description: "Cloak pattern checker: walks a printed seam, measures where the notch drifts from target size in millimetres, proposes one notch move, and prints a correction slip at actual size. Everything runs in the browser.",
+      slug: "gawah",
+      description: "Offline-capable Hindi and English proof-of-work ledger for daily-wage workers; hash-chained, no backend.",
+      language: "JavaScript",
+      href: "https://github.com/RavaniRoshan/Gawah",
+    },
+    {
+      slug: "then-cli",
+      description: "Local bookmark archaeology: joins Chromium bookmarks with history, checks links, renders a private report.",
       language: "TypeScript",
-      license: "MIT",
-      href: "https://github.com/RavaniRoshan/ghost-notch",
+      href: "https://github.com/RavaniRoshan/then-cli",
+    },
+    {
+      slug: "veloce",
+      description: "Terminal-UI meta-framework: router, declarative views, taffy flexbox, crash-resilient runtime. v0.2.0 on crates.io.",
+      language: "Rust",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/veloce",
     },
     {
       slug: "busfactor",
       description: "Operability verdict for an unfamiliar codebase: risk map, an OPERATE.md, and questions only the original author can answer — every claim cites a file and line, no repository code is executed.",
       language: "TypeScript",
       href: "https://github.com/RavaniRoshan/busfactor",
+    },
+    {
+      slug: "phantom",
+      description: "Background-mode computer-use agent for Windows; automates without taking over the desktop.",
+      language: "Rust",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/phantom",
     },
     {
       slug: "dialctl",
@@ -463,16 +576,30 @@ export const site = {
       href: "https://github.com/RavaniRoshan/proofline",
     },
     {
-      slug: "archguard",
-      description: "Architecture-as-code ratchet: tree-sitter AST drift detection where a rule may tighten but never loosen, so a codebase can improve or hold and never quietly trade its structure back.",
+      slug: "siteproof",
+      description: "Evidence management and progress-billing workflow for construction claims.",
       language: "TypeScript",
-      href: "https://github.com/RavaniRoshan/archguard",
+      href: "https://github.com/RavaniRoshan/siteproof",
     },
     {
       slug: "metroresolve",
       description: "Offline-first complaint triage for metro operations across Gujarati, Hindi, English and mixed script: explainable department queues, urgency scored with visible reasons, reply drafts in the complainant's language. Metro Hacks PS-07.",
       language: "TypeScript",
       href: "https://github.com/RavaniRoshan/metroresolve",
+    },
+    {
+      slug: "skillproof",
+      description: "Open registry of proof for agent skills (pinned on GitHub): content-hash identity, machine-readable capability manifest diffs, and local verification records.",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/skillproof",
+    },
+    {
+      slug: "policyctl",
+      description: "Provider-agnostic deterministic policy runtime for coding agents (pinned on GitHub): one .policyctl.yml enforced locally (<12 ms per call) inside Claude Code, Codex, Cursor, and CI (@policyctl/cli v0.1.6).",
+      language: "TypeScript",
+      license: "MIT",
+      href: "https://github.com/RavaniRoshan/policyctl",
     },
   ] satisfies ActiveRepo[],
 
@@ -481,22 +608,23 @@ export const site = {
       slug: "refweir",
       codename: "refweir",
       tagline: "self-hosted git forge for coding agents",
+      highlight: "1-hr HMAC-SHA256 leases · 50-agent bench 2.07 s p50",
       summary:
-        "A Git forge built for agents rather than for people clicking buttons: expiring capability leases, two transports, native MCP, and one hermetic binary.",
+        "A Git forge built for agents rather than for people clicking buttons: expiring capability leases, two transports, native MCP, autonomous PR review, and one hermetic binary.",
       role: "infrastructure",
       language: "Go",
       runtime: "sqlite · git",
       status: "active",
-      version: "v0.6.0-beta",
+      version: "v0.6.0",
       updated: "DEC 2026",
       license: "Apache-2.0",
       href: "https://github.com/RavaniRoshan/refweir",
-      homepage: "https://refweir-site.vercel.app",
+      homepage: "https://ravaniroshan.github.io/refweir/",
       topics: ["git-forge", "coding-agents", "mcp", "capability-leases", "go"],
       capabilities: [
         "Capability leases — HMAC-SHA256, one-hour expiry, confined to refs/heads/agent/*",
         "Two transports — smart-HTTP on :8080 and an embedded pure-Go SSH server on :2222",
-        "One binary — embedded React UI, SQLite WAL, zero CGO, no host OpenSSH dependency",
+        "One binary & Code Tour review — embedded React UI, SQLite WAL, zero CGO, autonomous PR review",
       ],
       problem:
         "Git platforms were built fifteen years ago for humans in browsers. An autonomous agent needs a forge that can prove which agent it is, let that authority expire on its own, and never reach a production branch.",
@@ -506,19 +634,20 @@ export const site = {
         "Ship the forge as one static binary so self-hosting is a file, not a stack.",
       ],
       proof: {
-        claim: "Agent authority expires on its own and cannot leave an agent namespace.",
+        claim: "Agent authority expires on its own, stays inside agent refs, and holds up under 50-agent concurrency.",
         measured:
-          "HMAC-SHA256 leases with a one-hour expiry, confined to refs/heads/agent/*; smart-HTTP on :8080 and a pure-Go SSH server on :2222 in the same binary.",
-        reproduce: "README → transports and capability leases.",
-        limit: "No load or throughput benchmark is published — the claim is structural, not a performance number.",
+          "Full agent loop p50 501 ms (1 agent), 482 ms (5), 1.000 s (20), and 2.067 s / 2.135 s p95 (50 concurrent agents) with zero SQLITE_BUSY errors on a Ryzen 7 4800H (Go 1.27.4, CGO_ENABLED=0); 1-hour HMAC-SHA256 leases confined to refs/heads/agent/*.",
+        reproduce: "go build -o bin/refweird ./cmd/refweird && go run ./bench/main.go",
+        limit: "Single-host local benchmark (one small patch per agent on WSL2); SQLite write lock serializes ref updates under concurrency.",
       },
     },
     {
       slug: "niki-agent",
       codename: "niki",
       tagline: "terminal coding agent, one binary",
+      highlight: "11 providers · F4 hunk steering · 1.8 ms cold start",
       summary:
-        "A quiet terminal coding agent in Rust: eleven providers, sessions on disk, and an approval card in front of anything that changes your machine.",
+        "A quiet terminal coding agent in Rust: eleven providers, sessions on disk, hunk-by-hunk diff review with mid-turn steering, and an approval card before anything changes your machine.",
       role: "runtime",
       language: "Rust",
       runtime: "terminal · mcp",
@@ -526,68 +655,70 @@ export const site = {
       version: "v2.9.0",
       updated: "DEC 2026",
       license: "MIT",
-      href: "https://github.com/RavaniRoshan/niki-agent",
+      href: "https://github.com/RavaniRoshan/niki",
       homepage: "https://niki-site.vercel.app",
       topics: ["coding-agent", "rust", "mcp", "approval-gate", "local-first"],
       capabilities: [
-        "Approval gate — every gated command and write is a card you can refuse",
+        "Approval & review — Guarded Auto gate, F4 write-digest hunk view, Alt+Enter mid-turn steering, and /undo",
         "Eleven providers — Anthropic, OpenAI, Gemini, Groq, OpenRouter, Together, DeepSeek, NVIDIA, Mistral, xAI, Ollama",
-        "Local by conviction — sessions and credentials in ~/.niki, skills also read from .agents, `niki mcp` manages servers, 1.8 ms cold start",
+        "2.11 beta & local state — Niki Duo (/duo) planner+coder lane, /goal criteria checks, --effort, 1.8 ms cold start",
       ],
       problem:
         "A long agent session costs attention and trust, not just tokens. Most agents answer with motion — a chat box, a spinner, and no gate between the model and your filesystem.",
       approach: [
-        "Put a decision in front of every mutation, and tell the model what you decided.",
+        "Put a decision in front of every mutation, track hunk ownership by write digest, and feed refusals back into the turn.",
         "Compile the turn loop, providers, tools, policy, sessions, MCP and UI into one executable.",
-        "Keep state on disk so the session belongs to you and works offline — and learn a provider's context window from its own refusal instead of guessing.",
+        "Keep state on disk in ~/.niki, verify /goal criteria with fresh checks rather than self-reports, and learn context limits from provider refusals.",
       ],
       proof: {
         claim: "The agent starts in milliseconds, not seconds.",
         measured:
-          "niki --version returns in 1.8 ms on a Ryzen 7 4800H — mean of 20 runs after 5 warm-ups.",
+          "niki --version returns in 1.8 ms on a Ryzen 7 4800H — mean of 20 runs after 5 warm-ups; v2.9.0 stable and v2.11.0-beta.2 pre-release ship single-binary archives per platform.",
         reproduce: "Run niki --version on your own machine.",
-        limit: "Startup time is not agent-turn latency; it measures process cold start only.",
+        limit: "Startup time is not agent-turn latency; it measures process cold start only. Niki Duo and /goal remain in the v2.11.0-beta.2 pre-release track.",
       },
     },
     {
-      slug: "openjck",
-      codename: "openjck",
-      tagline: "agent observability runtime",
+      slug: "maintai",
+      codename: "maintai",
+      tagline: "self-hostable runtime for autonomous SWE agents",
+      highlight: "bwrap/Podman/Docker V3 counterfactual passes under --network=none",
       summary:
-        "Step-level traces, cost accounting, loop detection and replay for agents running anywhere, published as one package on PyPI and npm.",
-      role: "observability",
-      language: "Python",
-      runtime: "pypi · npm",
+        "A Go runtime that turns authorized bug reports into independently verified pull requests or offline patch bundles inside isolated bwrap, Podman, or Docker sandboxes.",
+      role: "verification",
+      language: "Go",
+      runtime: "bwrap · sqlite",
       status: "active",
-      updated: "APR 2026",
-      license: "MIT",
-      href: "https://github.com/RavaniRoshan/openjck-cloud",
-      homepage: "https://openjck.vercel.app",
-      topics: ["observability", "tracing", "agent-runtime", "cost-control", "protocol"],
+      updated: "DEC 2026",
+      license: "Apache-2.0",
+      href: "https://github.com/RavaniRoshan/maintai",
+      homepage: "https://ravaniroshan.github.io/maintai/",
+      topics: ["coding-agents", "sandbox", "verification", "go", "sqlite"],
       capabilities: [
-        "Step-level traces — every model call, tool call and decision, in order",
-        "Guard config — a hard stop at a dollar ceiling or a step count",
-        "Versioned trace protocol, so dashboards and tools can read each other's data",
+        "Counterfactual verification — B baseline, B+T reproduces the failure, B+P+T passes with suite intact under --network=none",
+        "Enforced boundaries — Go-level writePaths allowlists, protected .git/.github paths, and zero host credentials in sandboxes",
+        "Single static binary — embedded SQLite, Unix socket daemon (SO_PEERCRED), offline Ollama/Codex adapters, and GitHub App PRs",
       ],
       problem:
-        "An agent runs fifteen steps and breaks at nine. Without a trace you add print statements and re-run, which is the debugging dark age for systems that are supposed to be autonomous.",
+        "Autonomous coding agents typically run with host shell credentials, network access, and the authority to declare their own fixes complete — so unverified patches leak directly into pull requests.",
       approach: [
-        "Instrument at the SDK boundary so a step is recorded without the agent opting in.",
-        "Account for tokens and cost per step, not per session, because the loop is the expensive unit.",
-        "Publish the trace format instead of keeping it an internal schema.",
+        "Separate untrusted intake and coding execution from verification and PR delivery outside model prompts.",
+        "Require a counterfactual witness test that fails on base before accepting any patch inside bwrap, Podman, or Docker.",
+        "Ship as one static Go binary with redacted outbox bundles and guarded --force-with-lease GitHub App delivery.",
       ],
       proof: {
-        claim: "One trace format, installable by anyone, readable by any dashboard.",
+        claim: "Coding engines never grade their own work — counterfactual verification gates every pull request.",
         measured:
-          "Shipped as one package on both PyPI and npm; traces record every model call, tool call and decision, with cost per step and replay.",
-        reproduce: "pip install openjck, or npx openjck --version.",
-        limit: "No runtime-overhead benchmark is published — the claim is capability, not speed.",
+          "Verified V3 counterfactual passes under --network=none across bwrap 0.9.0, rootless podman 4.9.3 and Docker Desktop 29.9.3; T01–T39 acceptance and -race suites pass across 15 Go packages, plus live GitHub App E2E on maintai-sandbox-orders.",
+        reproduce: "make test-race && make release-check",
+        limit: "Paid hosted API qualification (MAINTAINER_TEST_HOSTED=1), physical linux/arm64 runs and the 25-case human pilot remain open.",
       },
     },
     {
       slug: "backstop",
       codename: "backstop",
       tagline: "AI SDK reliability layer",
+      highlight: "0.07 ms p50 control path · OpenAI, Anthropic & Agents SDK",
       summary:
         "In-process token budgets, backpressure, retries and circuit breakers that brake agent loops before cost, rate limits, or chaos take the wheel.",
       role: "reliability",
@@ -598,11 +729,11 @@ export const site = {
       updated: "DEC 2026",
       license: "MIT",
       href: "https://github.com/RavaniRoshan/backstop",
-      homepage: "https://backinstop.vercel.app",
+      homepage: "https://backstop-site-zeta.vercel.app",
       topics: ["guardrails", "budget", "llm", "openai", "anthropic"],
       capabilities: [
         "Token budgets enforced in-process, at the call site, not by hope",
-        "Backpressure, retry policy and circuit breaking per provider",
+        "Backpressure, retry policy and circuit breaking per provider, plus reconcile statement coverage",
         "AIMD congestion control, priority admission, and an OpenAI Agents SDK adapter on main",
       ],
       problem:
@@ -624,6 +755,7 @@ export const site = {
       slug: "mini-llm-engine",
       codename: "mini-llm",
       tagline: "small-model serving, from scratch",
+      highlight: "86.9% KV cache utilisation · continuous batching · GGUF parity",
       summary:
         "A serving engine rebuilt on the nano-vLLM reference: paged KV cache, continuous batching, prefix sharing, GGUF quantization, and an OpenAI-compatible server.",
       role: "inference",
@@ -658,6 +790,7 @@ export const site = {
       slug: "divya",
       codename: "divya",
       tagline: "typed-decision market intelligence",
+      highlight: "378 tests · 43/43 red-team · simpler path beat loop 0.558 vs 0.508",
       summary:
         "An India-first market-intelligence system: a typed decision engine over a versioned protocol, with evidence provenance and an evaluated reasoning loop. It exists to test the infrastructure thesis on a real decision problem — typed outputs, provenance, evaluation, red team — rather than in a benchmark notebook.",
       role: "applied",
@@ -693,6 +826,62 @@ export const site = {
 
   timeline: [
     {
+      id: "t13",
+      date: "DEC 2026",
+      title: "maintai — counterfactual verification runtime for SWE agents",
+      body: "Single static Go binary executing coding engines inside bwrap, Podman or Docker under --network=none, gating every PR on B+T failure reproduction and B+P+T regression passes, plus live GitHub App E2E.",
+      status: "active",
+      href: "https://github.com/RavaniRoshan/maintai",
+    },
+    {
+      id: "t14",
+      date: "DEC 2026",
+      title: "refweir v0.6.0 — stable release and 50-agent concurrency benchmarks",
+      body: "Graduated from beta with 1-hour HMAC lease enforcement, Code Tour review, and reproducible 1/5/20/50-agent benchmarks (501 ms baseline loop p50; 2.067 s at 50 concurrent agents, 0 SQLITE_BUSY).",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/refweir",
+    },
+    {
+      id: "t9",
+      date: "DEC 2026",
+      title: "niki v2.11.0-beta.2 — F4 hunk steering, Niki Duo, /goal checks",
+      body: "Renamed repository to niki on GitHub; shipped v2.11.0-beta.2 with write-digest F4 hunk diff and Alt+Enter mid-turn steering, /undo, experimental /duo planner+coder lane, evidence-gated /goal checks, and --effort.",
+      status: "active",
+      href: "https://github.com/RavaniRoshan/niki",
+    },
+    {
+      id: "t15",
+      date: "DEC 2026",
+      title: "agent-eval-audit — Project Aperture eval instability study",
+      body: "Evaluated historical mixing across 345 SWE-bench tasks (20,700 cells); paired differences against first-result and recent-pair rules included zero, closing product work with reproducible stdlib artifacts.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/agent-eval-audit",
+    },
+    {
+      id: "t16",
+      date: "DEC 2026",
+      title: "specdom — semantic DOM diffs and speculative shadow tabs",
+      body: "Local-first CDP browser runtime with a Fetch mutation firewall; measured 80.08% fewer prompt tokens, 55 ms faster p50 action latency, and 0 leaked mutations across 5 offline SPAs.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/specdom",
+    },
+    {
+      id: "t17",
+      date: "DEC 2026",
+      title: "boundparse — bounded Rust document extraction engine",
+      body: "Multi-crate Rust extractor with Landlock ABI 7 + seccomp worker isolation, HTTP service, embedded console UI, and explicit provenance across PDF, Office, EML, archives, and images.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/boundparse",
+    },
+    {
+      id: "t18",
+      date: "DEC 2026",
+      title: "vestigium v0.1.0 — GitHub Actions Linux build migration CLI",
+      body: "Captures source and target runner evidence, emits a minimal runs-on patch, and verifies repaired output checksums with 61 passing tests.",
+      status: "shipped",
+      href: "https://github.com/RavaniRoshan/vestigium",
+    },
+    {
       id: "t7",
       date: "DEC 2026",
       title: "aeris v0.0.1 — a browser engine written from scratch",
@@ -709,18 +898,10 @@ export const site = {
       href: "https://github.com/RavaniRoshan/undertow",
     },
     {
-      id: "t9",
-      date: "DEC 2026",
-      title: "niki-agent — the 2.10 ergonomics batch on main",
-      body: "Subagent hook ids, `niki mcp` server management, skills read from .agents, recall handoffs behind compaction, a context window learned from the provider's own refusal, and file preview — past the v2.9.0 release, not yet tagged.",
-      status: "active",
-      href: "https://github.com/RavaniRoshan/niki-agent",
-    },
-    {
       id: "t10",
       date: "DEC 2026",
       title: "backstop — past v0.8.0: Agents SDK adapter and fleet opt-ins",
-      body: "An OpenAI Agents SDK adapter spending through the ordinary budget reservation, plus two off-by-default fleet prototypes (durable alert outbox, versioned policy document) whose gate is external evidence.",
+      body: "An OpenAI Agents SDK adapter spending through the ordinary budget reservation, reconcile statement coverage, plus two off-by-default fleet prototypes (durable alert outbox, versioned policy document) whose gate is external evidence.",
       status: "active",
       href: "https://github.com/RavaniRoshan/backstop",
     },
@@ -743,10 +924,10 @@ export const site = {
     {
       id: "t1",
       date: "NOV 2026",
-      title: "niki-agent v2.8.0 — eleven providers, one binary",
+      title: "niki v2.8.0 — eleven providers, one binary",
       body: "A Rust terminal agent with an approval gate before every write, subagents with a fixed step budget, and a measured 1.8 ms cold start.",
       status: "shipped",
-      href: "https://github.com/RavaniRoshan/niki-agent",
+      href: "https://github.com/RavaniRoshan/niki",
     },
     {
       id: "t2",
@@ -834,39 +1015,6 @@ export const site = {
   // no client id or token ends up in a public bundle. Cover art is pulled from
   // the same CDN once, downscaled to 96px and committed under public/music —
   // 17.6 KB for all five, against 638 KB at the 640px the CDN hands back.
-  music: [
-    {
-      title: "Ashke",
-      artist: "Karan Aujla, Mxrci",
-      url: "https://open.spotify.com/track/5vTJrmnmJMAvFjrUpUWxyy",
-      art: "/music/ashke.jpg",
-    },
-    {
-      title: "Barsaat Lagdi Ae",
-      artist: "Darshan Raval, Simran Choudhary, Youngveer",
-      url: "https://open.spotify.com/track/7xbRQfVgKHGyp5grJErFop",
-      art: "/music/barsaat.jpg",
-    },
-    {
-      title: "Company",
-      artist: "Justin Bieber",
-      url: "https://open.spotify.com/track/61uyGDPJ06MkxJtHgPmuyO",
-      art: "/music/company.jpg",
-    },
-    {
-      title: "Rehbara",
-      artist: "Abhijeet Srivastava, Shayra Apoorva",
-      url: "https://open.spotify.com/track/1q82k8tuu1t6t8H8zHMqWs",
-      art: "/music/rehbara.jpg",
-    },
-    {
-      title: "Be Honest",
-      artist: "Jorja Smith, Burna Boy",
-      url: "https://open.spotify.com/track/51aYPHVdOL9sIPOZj9dlXK",
-      art: "/music/behonest.jpg",
-    },
-  ] as Track[],
-
   credentials: [
     { title: "Claude Code in Action", issuer: "Anthropic", issued: "MAR 2026", href: "https://verify.skilljar.com/c/e6gqnx8xn2w5" },
     { title: "Claude 101", issuer: "Anthropic", issued: "MAR 2026" },

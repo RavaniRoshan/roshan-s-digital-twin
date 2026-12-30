@@ -1,86 +1,76 @@
-'use client'
+import * as React from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-import * as React from 'react'
-import { CheckIcon, CopyIcon } from 'lucide-react'
-
-import { Button, buttonVariants, type ButtonProps } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { useClipboard } from '@/hooks/use-clipboard'
-import { useControlledState } from '@/hooks/use-controlled-state'
-import { MorphIcon } from '@/components/spaceui/morph-icon'
-
-const sizeMap: Record<string, NonNullable<ButtonProps['size']>> = {
-  xs: 'icon-xs',
-  sm: 'icon-sm',
-  default: 'icon',
-  lg: 'icon-lg',
-  xl: 'icon-xl',
+export interface CopyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  content: string;
+  copied?: boolean;
+  onCopiedChange?: (copied: boolean, content?: string) => void;
+  delay?: number;
+  /** Accepted for caller compatibility; styling uses hairline `.flat` chrome. */
+  variant?: string;
+  /** Accepted for caller compatibility. */
+  size?: string;
 }
 
-export interface CopyButtonProps extends Omit<ButtonProps, 'children'> {
-  content: string
-  copied?: boolean
-  onCopiedChange?: (copied: boolean, content?: string) => void
-  delay?: number
-}
-
-function CopyButton({
+export function CopyButton({
   className,
   content,
   copied: controlledCopied,
   onCopiedChange,
   onClick,
-  variant = 'default',
-  size,
-  delay = 3000,
+  delay = 2500,
+  variant: _variant,
+  size: _size,
+  type = "button",
   ...props
 }: CopyButtonProps) {
-  const { copy, copied: internalCopied } = useClipboard({
-    timeout: delay,
-    onSuccess: (text) => onCopiedChange?.(true, text),
-  })
+  const [internalCopied, setInternalCopied] = React.useState(false);
+  const timerRef = React.useRef<number | null>(null);
+  const isCopied = controlledCopied ?? internalCopied;
 
-  const [isCopied, setIsCopied] = useControlledState({
-    value: controlledCopied,
-    defaultValue: internalCopied,
-    onChange: (val) => onCopiedChange?.(val, content),
-  })
-
-  // Sync internalCopied to isCopied state if not controlled
   React.useEffect(() => {
-    if (controlledCopied === undefined) {
-      setIsCopied(internalCopied)
-    }
-  }, [internalCopied, controlledCopied, setIsCopied])
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = React.useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(e)
-      if (controlledCopied) return
-      if (content) {
-        void copy(content)
+    async (e: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(e);
+      if (controlledCopied || !content) return;
+      try {
+        await navigator.clipboard.writeText(content);
+        setInternalCopied(true);
+        onCopiedChange?.(true, content);
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        timerRef.current = window.setTimeout(() => {
+          setInternalCopied(false);
+          onCopiedChange?.(false, content);
+        }, delay);
+      } catch {
+        /* clipboard permission denied — leave state unchanged */
       }
     },
-    [onClick, controlledCopied, content, copy],
-  )
-
-  const buttonSize = size ? (sizeMap[size] ?? size) : 'icon'
-  const Icon = isCopied ? CheckIcon : CopyIcon
+    [onClick, controlledCopied, content, delay, onCopiedChange],
+  );
 
   return (
-    <Button
+    <button
+      type={type}
       data-slot="copy-button"
-      variant={variant}
-      size={buttonSize}
-      className={cn('shrink-0', className)}
       onClick={handleCopy}
+      className={cn(
+        "flat inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground transition-colors hover:border-chroma/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chroma",
+        className,
+      )}
       {...props}
     >
-      <MorphIcon activeKey={isCopied ? 'check' : 'copy'} data-slot="copy-button-icon">
-        <Icon />
-      </MorphIcon>
-    </Button>
-  )
+      {isCopied ? (
+        <CheckIcon className="size-3.5 text-chroma" aria-hidden="true" />
+      ) : (
+        <CopyIcon className="size-3.5 o-2" aria-hidden="true" />
+      )}
+    </button>
+  );
 }
-
-export { CopyButton, buttonVariants as copyButtonVariants }

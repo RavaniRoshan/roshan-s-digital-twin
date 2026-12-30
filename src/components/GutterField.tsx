@@ -1,45 +1,35 @@
-import { useEffect, useRef, useState } from "react";
-import { useMotionValue } from "motion/react";
-import { ProximityGrid } from "@/components/blocks/interactive-grid-hero/proximity-grid";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePrefs } from "@/hooks/usePrefs";
 
-const COLUMN = 640;
+export const COLUMN = 640;
+
+const CELL_SIZE = 72;
+const GAP = 4;
+const PROXIMITY = 3;
+const INSET = 6;
+const MAX_CORNER_RADIUS = Math.round(CELL_SIZE * 0.35);
+const REST_OPACITY = 0.45;
+
+function smoothstep(x: number): number {
+  const t = Math.max(0, Math.min(1, x));
+  return t * t * (3 - 2 * t);
+}
 
 /**
- * Cursor-reactive field that lives ONLY in the blank space either side of the
- * column.
- *
- * The column has no background of its own, so a full-bleed layer would show
- * straight through the text. A mask cuts a transparent band exactly one column
- * wide out of the middle, which is what confines the effect to the gutters.
- *
- * Pointer tracking is external rather than the component's built-in listener.
- * This layer is `pointer-events-none` and sits under the whole page, so it can
- * never receive a pointer event itself; handing it MotionValues from a window
- * listener also means cells under the column keep updating while the cursor is
- * over the gutters, instead of going inert the moment the pointer crosses the
- * mask boundary.
- *
- * Mounting is deferred to idle for the same reason as before: nothing above the
- * fold depends on this layer, and a first frame spent on decoration is a
- * direct LCP cost.
+ * Cursor-reactive tile field rendered only inside the empty side gutters
+ * outside the centered 640px `.gutter-mask` reading column.
  */
 export function GutterField() {
   const { theme } = usePrefs();
-  const [ok, setOk] = useState<boolean | null>(null);
-  const [reduce, setReduce] = useState(false);
   const [live, setLive] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const [metrics, setMetrics] = useState({ columns: 12, rows: 8, cellSize: CELL_SIZE });
 
-  const pointerX = useMotionValue(-9999);
-  const pointerY = useMotionValue(-9999);
-  const pointerActive = useMotionValue(0);
-  const frame = useRef(0);
-  const target = useRef(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const cellRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const activeIndices = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    // The grid is a plain DOM implementation with no WebGL dependency, so this
-    // probe is now only guarding against reduced-motion-only environments.
-    setOk(true);
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduce(mq.matches);
     sync();
@@ -48,69 +38,151 @@ export function GutterField() {
   }, []);
 
   useEffect(() => {
-    if (ok === null) return;
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 600));
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 500));
     const id = idle(() => setLive(true));
     return () => {
       if (window.cancelIdleCallback) window.cancelIdleCallback(id as number);
+      else window.clearTimeout(id as number);
     };
-  }, [ok]);
+  }, []);
+
+  useEffect(() => {
+    if (!live) return;
+    const updateGrid = () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      const columns = Math.max(1, Math.ceil((w + GAP) / (CELL_SIZE + GAP)));
+      const cellSize = Math.max(1, (w - GAP * (columns - 1)) / columns);
+      const rows = Math.max(1, Math.ceil((h + GAP) / (cellSize + GAP)));
+      setMetrics({ columns, rows, cellSize });
+    };
+
+    updateGrid();
+    window.addEventListener("resize", updateGrid, { passive: true });
+    return () => window.removeEventListener("resize", updateGrid);
+  }, [live]);
+
+  const cells = useMemo(() => {
+    const count = metrics.columns * metrics.rows;
+    return Array.from({ length: count }, (_, i) => {
+      const col = i % metrics.columns;
+      const row = Math.floor(i / metrics.columns);
+      return {
+        id: `cell_${row}_${col}`,
+        centerX: (col + 0.5) * (metrics.cellSize + GAP),
+        centerY: (row + 0.5) * (metrics.cellSize + GAP),
+      };
+    });
+  }, [metrics.columns, metrics.rows, metrics.cellSize]);
 
   useEffect(() => {
     if (!live || reduce) return;
-    const w = window.innerWidth;
 
-    const apply = () => {
-      frame.current = 0;
-      pointerActive.set(target.current);
+    let rafId = 0;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let active = false;
+    const radius = metrics.cellSize * PROXIMITY;
+
+    const resetCell = (idx: number) => {
+      const el = cellRefs.current[idx];
+      if (!el) return;
+      el.style.clipPath = "inset(0% round 0px)";
+      el.style.opacity = String(REST_OPACITY);
+    };
+
+    const paint = () => {
+      rafId = 0;
+      const nextActive = new Set<number>();
+
+      if (active) {
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i]!;
+          const dist = Math.hypot(pointerX - cell.centerX, pointerY - cell.centerY);
+          if (dist >= radius) continue;
+
+          const val = smoothstep(1 - dist / radius);
+          if (val <= 0.01) continue;
+
+          const el = cellRefs.current[i];
+          if (!el) continue;
+
+          nextActive.add(i);
+          el.style.clipPath = `inset(${(val * INSET).toFixed(2)}% round ${(val * MAX_CORNER_RADIUS).toFixed(1)}px)`;
+          el.style.opacity = (REST_OPACITY + val * (1 - REST_OPACITY)).toFixed(3);
+        }
+      }
+
+      for (const prevIdx of activeIndices.current) {
+        if (!nextActive.has(prevIdx)) resetCell(prevIdx);
+      }
+      activeIndices.current = nextActive;
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(paint);
     };
 
     const onMove = (e: PointerEvent) => {
-      pointerX.set(e.clientX);
-      pointerY.set(e.clientY);
-      // Distance to the nearest horizontal edge. The gutters are the strips at
-      // the two edges, so a SMALL distance means the cursor is in a gutter and a
-      // large one means it is over the masked-out column.
-      const toEdge = Math.min(e.clientX, w - e.clientX);
-      target.current = toEdge < COLUMN / 2 + 24 ? 1 : 0;
-      if (!frame.current) frame.current = requestAnimationFrame(apply);
+      const w = window.innerWidth;
+      if (w < 820) {
+        active = false;
+        schedule();
+        return;
+      }
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      active = Math.min(e.clientX, w - e.clientX) < (w - COLUMN) / 2 + 24;
+      schedule();
     };
+
     const onLeave = () => {
-      target.current = 0;
-      if (!frame.current) frame.current = requestAnimationFrame(apply);
+      active = false;
+      schedule();
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerleave", onLeave, { passive: true });
     document.addEventListener("pointerleave", onLeave);
+
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("pointerleave", onLeave);
-      if (frame.current) cancelAnimationFrame(frame.current);
-      frame.current = 0;
-      pointerActive.set(0);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      for (const idx of activeIndices.current) resetCell(idx);
+      activeIndices.current.clear();
     };
-  }, [live, reduce, pointerX, pointerY, pointerActive]);
+  }, [live, reduce, cells, metrics.cellSize]);
 
-  if (ok === null || !live) return null;
+  if (!live) return null;
 
   return (
-    <div aria-hidden className="gutter-mask pointer-events-none fixed inset-0 z-0">
-      <ProximityGrid
-        className="h-full min-h-0 w-full bg-transparent"
-        cellSize={72}
-        gap={4}
-        radius="rounded"
-        proximity={3}
-        inset={6}
-        pointerX={pointerX}
-        pointerY={pointerY}
-        pointerActive={pointerActive}
-        data-accent-probe={theme}
-      />
+    <div
+      aria-hidden="true"
+      data-accent-probe={theme}
+      className="gutter-mask pointer-events-none fixed inset-0 z-0 hidden overflow-hidden min-[820px]:block"
+    >
+      <div
+        ref={gridRef}
+        className="absolute inset-0 grid content-start"
+        style={{
+          gap: `${GAP}px`,
+          gridAutoRows: `${metrics.cellSize}px`,
+          gridTemplateColumns: `repeat(${metrics.columns}, ${metrics.cellSize}px)`,
+        }}
+      >
+        {cells.map((cell, i) => (
+          <div
+            key={cell.id}
+            ref={(el) => {
+              cellRefs.current[i] = el;
+            }}
+            className="bg-muted transition-[clip-path,opacity] duration-100 ease-out"
+            style={{ opacity: REST_OPACITY, clipPath: "inset(0% round 0px)" }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
-
-export { COLUMN };

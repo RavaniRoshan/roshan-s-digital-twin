@@ -1,130 +1,178 @@
-﻿import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { LiquidSwitch } from "@/components/spaceui/liquid-switch";
-import {
-  Sheet,
-  SheetHeader,
-  SheetPanel,
-  SheetPopup,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+﻿import { useEffect, useRef, useState } from "react";
+import { Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import { ACCENTS, usePrefs, type Accent } from "@/hooks/usePrefs";
 import { cn } from "@/lib/utils";
 
-function Sliders() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <line x1="4" y1="21" x2="4" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="3" />
-      <line x1="20" y1="21" x2="20" y2="3" />
-      <line x1="1" y1="14" x2="7" y2="14" />
-      <line x1="9" y1="8" x2="15" y2="8" />
-      <line x1="17" y1="16" x2="23" y2="16" />
-    </svg>
-  );
-}
+const SWATCHES: Record<Accent, { dark: string; light: string }> = {
+  sky: { dark: "hsl(199 80% 64%)", light: "hsl(205 78% 30%)" },
+  oxblood: { dark: "hsl(12 78% 66%)", light: "hsl(8 72% 38%)" },
+  ultramarine: { dark: "hsl(228 80% 72%)", light: "hsl(232 72% 40%)" },
+};
 
 export function ControlPanel() {
   const { theme, accent, setTheme, setAccent } = usePrefs();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    panelRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   return (
-    <Sheet>
-      <SheetTrigger
-        render={
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className="flat fixed top-6 right-4 z-50 lg:top-8 lg:right-6"
-          />
-        }
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="display-controls-panel"
+        onClick={() => setOpen((v) => !v)}
+        className="flat fixed top-5 right-4 z-50 inline-flex size-8 cursor-pointer items-center justify-center bg-background/90 text-foreground backdrop-blur-[2px] transition-colors hover:border-chroma/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chroma lg:top-7 lg:right-6"
       >
-        <Sliders />
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
         <span className="sr-only">Display controls</span>
-      </SheetTrigger>
-      <SheetPopup side="right" className="w-80">
-        <SheetHeader>
-          <SheetTitle className="text-sm font-semibold">display</SheetTitle>
-        </SheetHeader>
-        <SheetPanel className="px-6 pt-0 pb-6">
-          <div className="space-y-6">
-            <div>
-              <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">theme</p>
-              <div className="flex items-center justify-between gap-3">
-                <LiquidSwitch
-                  checked={theme === "dark"}
-                  onCheckedChange={(next) => setTheme(next ? "dark" : "light")}
-                />
-                <span className="mono flex items-center gap-1.5 text-xs o-2">
-                  {theme === "dark" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
-                  {theme}
-                </span>
-              </div>
-            </div>
+      </button>
 
-            <div>
-              <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">accent</p>
-              <div className="grid grid-cols-4 gap-1.5">
-                {ACCENTS.map((a) => (
+      {open && (
+        <div
+          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px]"
+          onClick={close}
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        id="display-controls-panel"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="display-panel-title"
+        aria-hidden={!open}
+        inert={!open}
+        tabIndex={-1}
+        className={cn(
+          "fixed inset-y-0 right-0 z-50 flex w-76 max-w-[calc(100vw-2rem)] flex-col border-l bg-popover p-6 text-popover-foreground shadow-xl transition-[transform,visibility] duration-200 focus:outline-none",
+          open ? "visible translate-x-0" : "invisible translate-x-full pointer-events-none",
+        )}
+      >
+        <div className="mb-6 flex items-center justify-between border-b pb-3">
+          <h2 id="display-panel-title" className="text-sm font-semibold">
+            display
+          </h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close display controls"
+            className="flat inline-flex size-7 cursor-pointer items-center justify-center text-foreground transition-colors hover:border-chroma/50"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="space-y-6 overflow-y-auto">
+          <div>
+            <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">theme</p>
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme === "dark"}
+                aria-label="Toggle dark mode"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="flat relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full px-1 transition-colors hover:border-chroma/50"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "block size-4.5 rounded-full bg-chroma transition-transform duration-200",
+                    theme === "dark" ? "translate-x-6" : "translate-x-0",
+                  )}
+                />
+              </button>
+              <span className="mono flex items-center gap-1.5 text-xs o-2">
+                {theme === "dark" ? (
+                  <Moon className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Sun className="size-3.5" aria-hidden="true" />
+                )}
+                {theme}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">accent</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {ACCENTS.map((a) => {
+                const selected = accent === a.id;
+                const swatch = SWATCHES[a.id][theme];
+                return (
                   <button
                     key={a.id}
                     type="button"
-                    onClick={() => setAccent(a.id as Accent)}
-                    aria-pressed={accent === a.id}
+                    onClick={() => setAccent(a.id)}
+                    aria-pressed={selected}
                     className={cn(
-                      "flat flex cursor-pointer flex-col items-center gap-1.5 px-1 py-2 transition-opacity",
-                      accent === a.id ? "o-1" : "o-3 hover:o-2",
+                      "flat flex cursor-pointer flex-col items-center gap-1.5 px-1 py-2 transition-colors",
+                      selected ? "border-chroma/70 o-1" : "o-3 hover:o-2",
                     )}
                   >
                     <span
                       className="size-4 rounded-full"
-                      style={{ background: "var(--accent-chroma)" }}
+                      style={{ background: swatch }}
+                      aria-hidden="true"
                     />
-                    <span className="mono text-[0.5625rem] tracking-wide">{a.label}</span>
+                    <span className="mono text-[0.625rem] tracking-wide">{a.label}</span>
                   </button>
-                ))}
-              </div>
-              <p className="mt-2 text-xs o-3">
-                {ACCENTS.find((a) => a.id === accent)?.note} · swaps neutrals and accent together
-              </p>
+                );
+              })}
             </div>
-
-            <div>
-              <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">column</p>
-              <p className="text-xs o-2">
-                640px, locked centred. The hard edge on both sides is the layout, not a setting.
-              </p>
-            </div>
-
-            <div>
-              <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">system</p>
-              <dl className="space-y-1.5 text-xs">
-                {[
-                  ["shell", "base-ui + motion"],
-                  ["registry", "spaceui"],
-                  ["column", "640px / centred"],
-                  ["routes", "/ · /s/:slug"],
-                  ["agent", "llms.txt"],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4">
-                    <dt className="o-3">{k}</dt>
-                    <dd className="mono o-2">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <p className="mt-2 text-xs o-3">
+              {ACCENTS.find((a) => a.id === accent)?.note} · accent changes without shifting neutrals
+            </p>
           </div>
-        </SheetPanel>
-      </SheetPopup>
-    </Sheet>
+
+          <div>
+            <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">column</p>
+            <p className="text-xs o-2">
+              640px, locked centred. The hard edge on both sides is the layout, not a setting.
+            </p>
+          </div>
+
+          <div>
+            <p className="mono mb-2 text-xs tracking-[0.14em] o-3 uppercase">system</p>
+            <dl className="space-y-1.5 text-xs">
+              {[
+                ["shell", "react 19 + css"],
+                ["column", "640px / centred"],
+                ["routes", "/ · /work · /writing · /s/:slug"],
+                ["agent", "llms.txt"],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4">
+                  <dt className="o-3">{k}</dt>
+                  <dd className="mono o-2">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

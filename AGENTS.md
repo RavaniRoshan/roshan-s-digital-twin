@@ -6,7 +6,7 @@ operate, verify, and maintain the whole system — the site, the resume, the CLI
 surface, Search Console, and the published writing — is in this one file. Keep it that way:
 when you add a surface, add a section here in the same commit.
 
-Last consolidated: 30 November 2026.
+Last consolidated: 30 December 2026.
 
 ---
 
@@ -18,15 +18,14 @@ Last consolidated: 30 November 2026.
 | Resume PDF | `/resume.pdf` (generated into `public/`) | `resume/` in this repo |
 | GitHub profile | github.com/RavaniRoshan (`RavaniRoshan/RavaniRoshan`) | separate repo, edited via API/`gh` |
 | Streak card | `RavaniRoshan/RavaniRoshan` `assets/streak.svg` | profile repo + Vercel cron |
-| Case pages | `/s/<slug>` — six systems | `src/content/site.ts` |
+| Primary routes | `/`, `/work`, `/writing`, six `/s/<slug>` case pages | `src/content/site.ts` + `meta-pages.ts` |
 | Machine-readable twin | `/llms.txt`, `/llms-full.txt`, `/md/<slug>.md` | `llms.ts` build plugin |
 | Search Console | property, sitemap, inspections | `tools/gsc.mjs` |
 | Published posts | dev.to `roshan_ravanisingh_41e23` | `content/posts/` + `tools/roshan.mjs` |
 | Duplicates | three Vercel hosts 301; Render suspended | Vercel/Render dashboards + `vercel.json` |
 | Research | `research/google-indexing-and-name-ranking.md` | this repo |
 
-The site is one page plus six case pages. Its job: make one person legible in thirty seconds
-and be the canonical page for his name. Every other surface exists to point at it.
+The site is a focused 6-section hiring brief (`/`), an archive of recent repositories & build logs (`/work`), an essays & notes index (`/writing`), and six engineering case pages (`/s/<slug>`). Its job: make one person legible in thirty seconds and give technical reviewers full depth one click away. Every other surface exists to point at it.
 
 ---
 
@@ -60,7 +59,7 @@ serving, developer tools.*
 | Titles to target | AI Systems Engineer · Agent Infrastructure · Agentic AI · LLM Systems · AI Infrastructure · AI Developer Tools (all *Intern*) |
 | Titles also acceptable | Applied AI · Backend at an AI product · Software Engineer on AI platforms · Developer Tools · Full-Stack at an AI-first startup if the work is backend/systems |
 | Geography | Base Ahmedabad; **primary target Bengaluru**; remote acceptable |
-| Project order | refweir → niki-agent → openjck → backstop → mini-llm-engine → divya (second tier: policyctl, skillproof, veloce) |
+| Project order | refweir → niki-agent (GitHub: niki) → maintai → backstop → mini-llm-engine → divya (second tier: agent-eval-audit, specdom, boundparse, undertow, aeris, policyctl, skillproof, veloce) |
 | Proof style | the problem solved, the architecture decision, the measured result with its frame, the link |
 
 Rules that follow from this and are not negotiable on any surface:
@@ -83,7 +82,7 @@ Rules that follow from this and are not negotiable on any surface:
 ```bash
 npm run dev               # Vite dev server
 npm run build             # tsc -b && vite build; stamps per-route HTML + sitemap + llms.txt
-npm test                  # vitest (15 tests)
+npm test                  # vitest (17 tests)
 npm run lint              # eslint; 0 errors expected (24 warnings is normal)
 npm run preview           # serve dist locally (does not emulate Vercel cleanUrls)
 node scripts/audit.mjs    # audit the deployed site against the invariants
@@ -120,8 +119,9 @@ research/             the indexing research report
 resume/               frozen-layout PDF generator and verifier
 ```
 
-Routing is `/` and `/s/:slug` only. No SSR: the HTML body is always the same shell and React
-renders into `#root`. The per-route files exist **for the head**, not the body.
+Routing covers `/`, `/work`, `/writing`, and `/s/:slug`. Static builds stamp per-route `<head>`
+tags and semantic `<main>` fallback HTML into `dist/*.html` via `meta-pages.ts`, while React
+hydrates interactive views into `#root`.
 
 ---
 
@@ -129,9 +129,9 @@ renders into `#root`. The per-route files exist **for the head**, not the body.
 
 1. **Canonical equals the route it is served from.** `pageMeta(path)` derives it from
    `site.url + normalizePath(pathname)`. Never hardcode `${origin}/`.
-2. **The sitemap lists only URLs that return 200.** Seven entries: `/` and six `/s/<slug>`.
-   No `404`, no `lastmod` from the build clock.
-3. **Every navigation is an anchor.** `IconGrid`, `Row` (`to=`), and `RackTable` render real
+2. **The sitemap lists only URLs that return 200.** Nine entries: `/`, `/work`, `/writing`,
+   and six `/s/<slug>`. No `404`, no `lastmod` from the build clock.
+3. **Every navigation is an anchor.** `IconGrid`, `Row` (`to=`/`href=`), and `Nav` render real
    links. A `button` with `onClick={() => navigate()}` is invisible to crawlers and keyboard
    users.
 4. **Content lives in `src/content/site.ts`.** The page, sitemap, JSON-LD, `llms.txt`, and
@@ -162,8 +162,9 @@ resurrect the soft-404.
 
 ## 6. Gotchas
 
-- `https://backinstop.vercel.app` is the real Backstop demo. The spelling is the deployed
-  name; `backstop.vercel.app` is an unrelated Clerk template. Do not "fix" it.
+- `https://backstop-site-zeta.vercel.app` is the current Backstop site/docs/console
+  linked from the repo (`https://backinstop.vercel.app` is an earlier live deploy;
+  `backstop.vercel.app` is an unrelated Clerk template). Do not "fix" to `backstop.vercel.app`.
 - The self-hosted font stylesheet (`/fonts/fonts.css`, latin subsets of the three families)
   is intentionally non-blocking (`media="print"` + swap). A blocking font request blanks the
   boot screen on slow connections. No third-party request remains at runtime.
@@ -188,11 +189,11 @@ resurrect the soft-404.
 ## 7. Verifying a change
 
 ```bash
-npm run build && npm test && npm run lint   # build must exit 0, 15 tests, 0 lint errors
+npm run build && npm test && npm run lint   # build must exit 0, 19 tests, 0 lint errors
 node scripts/audit.mjs                      # exit 0 = no P1/P2/P3
 
 # live status matrix
-for p in / /s/refweir /s/niki-agent /s/openjck /s/backstop /s/mini-llm-engine /s/divya; do
+for p in / /work /writing /s/refweir /s/niki-agent /s/maintai /s/backstop /s/mini-llm-engine /s/divya; do
   curl -s -o /dev/null -w "%{http_code} $p\n" "https://roshan-s-digital-twin.vercel.app$p"
 done
 curl -s https://roshan-s-digital-twin.vercel.app/s/refweir | grep -o 'rel="canonical"[^>]*'
@@ -225,8 +226,9 @@ semantics. A new invariant belongs there, not in a one-off shell pipeline.
 - **New route:** add it to `pageMeta()` **and** the sitemap emitter, or it will not be
   indexed and will inherit the wrong canonical.
 - **New note:** `site.notes` entry, dated, one paragraph. Freshness is a real signal.
-- **New project outside the six:** add to `site.repos`; it appears in the repository list
-  and the `llms` twin but gets no case page. policyctl and SkillProof live there by design.
+- **New project outside the six:** add to `site.activeRepos`; it appears in the repository list
+  and the `llms` twin but gets no case page. `agent-eval-audit`, `specdom`, `boundparse`,
+  `policyctl`, and `SkillProof` live there by design.
 
 ---
 
@@ -263,7 +265,7 @@ npm run gsc -- sitemaps [--submit]
 npm run gsc -- inspect <url> [--open]  # --open prints the Request Indexing link
 npm run gsc -- analytics [--days 28]
 npm run gsc -- indexnow                # Bing/Yandex/Naver/Seznam/Amazon; creates the key on first run
-npm run gsc -- ui                      # sitemaps page + seven inspection links
+npm run gsc -- ui                      # sitemaps page + nine inspection links
 ```
 
 **Auth setup.** `gcloud` lives at `~/google-cloud-sdk/bin/gcloud`; ADC at
@@ -338,15 +340,17 @@ derivable from the calendar at any setting. The number needs no hardcoding: at o
 day the card reads **101 on 4 Dec 2026** and keeps climbing. If it is ever challenged, this is the
 arithmetic; do not hardcode a nicer number.
 
-Pins (`backstop, policyctl, refweir, skillproof, niki-agent, busfactor`) have no public API;
-changing them is a manual click.
+Pins (`niki, refweir, backstop, policyctl, skillproof, agent-eval-audit` as of 30 Dec 2026)
+have no public API; changing them is a manual click.
 
 ### 11.2 Repositories
 
 Six flagship repos point their `homepage` at their case page (`npm run roshan -- repos
---apply`). Package pages (PyPI/npm `openjck`, npm `@policyctl/cli`, crates.io `veloce`) point
-at the site or their docs. GitHub, PyPI, and LinkedIn outbound links are `nofollow`; dev.to
-article-body links are followed. That asymmetry drives where writing gets published.
+--apply`; note `niki` points to `/s/niki-agent`, and `vercel.json` 301-redirects retired
+`/s/openjck` to `/` for legacy PyPI/npm `openjck` links). Package pages (PyPI/npm `openjck`,
+npm `@policyctl/cli`, crates.io `veloce`) point at the site or their docs. GitHub, PyPI, and
+LinkedIn outbound links are `nofollow`; dev.to article-body links are followed. That asymmetry
+drives where writing gets published.
 
 ### 11.3 dev.to
 
@@ -425,12 +429,12 @@ margins; content width 504.08 pt; name Helvetica-Bold 15.5 at baseline 57.5; tit
 body Helvetica 9 / 11 leading; project head 9.2; bullet glyph 7 pt at x 45.6; next project 14 pt
 after the last bullet line. Base-14 Helvetica, no embedding.
 
-Content policy: one page, same structure, no new sections. Niki is split into the archived Go
-`niki` and the live Rust `niki-agent`; policyctl and SkillProof are TypeScript and were moved
-out of the projects for space (they remain on the site's repository list and the profile); the
-research entry says IEEE IC2E 2027 **target**, with netem-emulated RTTs; `mini-llm-engine`
-discloses nano-vLLM; Divya states its negative result. The inherited `(Mar 2026)` orphan is
-left alone.
+Content policy: one page, same structure, no new sections. Niki was renamed on GitHub from
+`niki-agent` to `niki`; `Maintai` replaced `OpenJCK` in the Dec 30 refresh; policyctl and
+SkillProof are TypeScript and were moved out of the projects for space (they remain on the
+site's repository list and the profile); the research entry says IEEE IC2E 2027 **target**,
+with netem-emulated RTTs; `mini-llm-engine` discloses nano-vLLM; Divya states its negative
+result. The inherited `(Mar 2026)` orphan is left alone.
 
 `verify.py` fails on page count, page size, margins, fonts, rule count, geometry, or same-line
 overlap. Run it after every content edit. The originals are the reference; do not redesign.
@@ -477,6 +481,15 @@ december 2026 refresh      aeris/undertow/effectspec-alpha/maxcode/ghost-notch +
                            build-log section; fonts self-hosted; resume regenerated (undertow
                            added, geometry verified). Homepage indexed 2026-12-11; the six case
                            pages were still "discovered, never crawled" at that date.
+late-dec 2026 refresh      openjck (Apr 2026) retired from the 6-system rack (301 /s/openjck → /)
+                           and replaced by maintai; refweir updated to v0.6.0 + 50-agent benchmarks;
+                           niki-agent linked to renamed github.com/RavaniRoshan/niki (v2.9.0 /
+                           v2.11.0-beta.2); backstop homepage aligned to backstop-site-zeta;
+                           activeRepos pruned (winscript-mcp, niko, archguard removed; policyctl &
+                           skillproof kept as GitHub pins) and topped with 12 late-Dec builds
+                           (agent-eval-audit, specdom, boundparse, vestigium, octascope, cutline,
+                           agent-overflow, axiom-harness, termview, agent-upgrade-check,
+                           skillshelf, obsidian-music-tui); resume & OG cards regenerated.
 ```
 
 ---
@@ -486,7 +499,7 @@ december 2026 refresh      aeris/undertow/effectspec-alpha/maxcode/ghost-notch +
 | When | What |
 |---|---|
 | Every content change | `npm run build && npm test && npm run lint`, then `node scripts/audit.mjs` |
-| Every deploy | confirm the seven URLs return 200 and the canonical matches the route |
+| Every deploy | confirm the nine URLs return 200 and the canonical matches the route |
 | Weekly | `npm run gsc -- analytics`; one note on the site; one release note per bumped repo |
 | Weekly | `npm run roshan -- serp` to see whether the canonical site has entered the name query |
 | Monthly | Search Console Links report; check the sitemap's `lastDownloaded`; re-inspect 2–3 URLs |
@@ -523,7 +536,7 @@ december 2026 refresh      aeris/undertow/effectspec-alpha/maxcode/ghost-notch +
 
 | Task | Why manual | Reversible? |
 |---|---|---|
-| Request Indexing for the seven URLs | UI only; per-property daily quota | yes, daily |
+| Request Indexing for the nine URLs | UI only; per-property daily quota | yes, daily |
 | Change GitHub pinned repositories | no public API | yes |
 | Edit LinkedIn headline / website field | no public API | yes |
 | Fix LinkedIn name order `ROSHAN RAVANI` → `Ravani Roshan`; same for Product Hunt / Peerlist if those profiles are his | no public API | yes |
@@ -560,5 +573,6 @@ Still open:
 - **Pre-rendering.** The highest-value structural SEO change, deliberately not done yet: it
   changes the rendering model and the build (headless Chrome on Vercel). Revisit only if the
   site is still unindexed after two weeks, and prototype it behind a non-fatal build step.
-- **Niki.** The archived `niki` repo is Go; the live `niki-agent` is Rust. Any surface that
-  says "Niki is Rust" must link `niki-agent`, not `niki`.
+- **Niki.** The live Rust repo was renamed from `niki-agent` to `niki` on GitHub
+  (`github.com/RavaniRoshan/niki`). The site keeps the `/s/niki-agent` case route so existing
+  links and Search Console URLs stay 200, while pointing `href` at `RavaniRoshan/niki`.

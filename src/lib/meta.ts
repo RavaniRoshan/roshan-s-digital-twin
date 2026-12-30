@@ -31,7 +31,7 @@ export interface PageMeta {
 export const HOME_TITLE = `${site.identity.name} — AI Systems Engineer`;
 
 export const HOME_DESCRIPTION =
-  "Ravani Roshan — AI systems engineer. Agent runtimes, capability leases, observability, LLM serving. Graduating 2027; open to AI systems internships.";
+  "Ravani Roshan — AI systems engineer. Agent runtimes, capability leases, verification, LLM serving. Graduating 2027; open to AI systems internships.";
 
 function clip(text: string, max = MAX_DESCRIPTION): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -79,6 +79,8 @@ function personJsonLd(): Record<string, unknown> {
       "multi-agent orchestration",
       "model context protocol",
       "sandboxed execution",
+      "counterfactual verification",
+      "browser agent sandboxing",
       "token budgets",
       "circuit breakers",
       "agent observability",
@@ -119,6 +121,74 @@ export function pageMeta(pathname: string): PageMeta {
           name: site.identity.name,
           url: `${ORIGIN}/`,
           author: { "@id": `${ORIGIN}/#person` },
+        },
+      ],
+    };
+  }
+
+  if (path === "/work") {
+    const canonical = `${ORIGIN}/work`;
+    return {
+      title: `Work & Repositories — ${site.identity.name}`,
+      description: clip(
+        `${site.activeRepos.length} recent engineering repositories, chronological build log, and GitHub commit activity by ${site.identity.name}.`,
+      ),
+      canonical,
+      ogType: "website",
+      image,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: `Work & Repositories — ${site.identity.name}`,
+          url: canonical,
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: site.activeRepos.length,
+          },
+          author: personJsonLd(),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "index", item: `${ORIGIN}/` },
+            { "@type": "ListItem", position: 2, name: "work", item: canonical },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (path === "/writing") {
+    const canonical = `${ORIGIN}/writing`;
+    return {
+      title: `Writing & Notes — ${site.identity.name}`,
+      description: clip(
+        `Technical essays and dated engineering notes on capability leases, agent reliability, paged KV cache, and measured trade-offs.`,
+      ),
+      canonical,
+      ogType: "website",
+      image,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: `Writing & Notes — ${site.identity.name}`,
+          url: canonical,
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: site.articles.length + site.notes.length,
+          },
+          author: personJsonLd(),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "index", item: `${ORIGIN}/` },
+            { "@type": "ListItem", position: 2, name: "writing", item: canonical },
+          ],
         },
       ],
     };
@@ -170,7 +240,7 @@ export function pageMeta(pathname: string): PageMeta {
   // indexed, and it must not assert a canonical to anywhere else.
   return {
     title: `Not found · ${site.identity.name}`,
-    description: "That route resolves to nothing. The single column only has the index.",
+    description: "That route resolves to nothing. Visit the index, work archive, or writing notes.",
     ogType: "website",
     image,
     robots: "noindex",
